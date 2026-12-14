@@ -55,41 +55,56 @@ a{color:inherit}
 .gtint{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,transparent 45%,rgba(12,18,51,.35) 75%,rgba(5,5,8,.6)),radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(5,5,8,.75) 100%)}
 @keyframes drift{from{transform:scale(1.02) translate(-1.5%,0)}to{transform:scale(1.1) translate(1.5%,0)}}
 #gate:focus-visible .banner{outline:3px solid var(--green);outline-offset:4px}
-.banner{position:relative;width:min(560px,88vw);aspect-ratio:828/464;border-radius:22px;overflow:hidden;border:1px solid rgba(244,244,248,.09);box-shadow:0 0 0 1px rgba(139,92,246,.18),0 30px 90px rgba(0,0,0,.7),0 0 90px rgba(74,222,128,.14);animation:bob 6s ease-in-out infinite}
-.banner img{display:block;width:100%;height:100%;object-fit:cover;animation:gj 7s infinite}
-.banner i{position:absolute;inset:0;background:linear-gradient(180deg,rgba(139,92,246,.2),transparent 45%,rgba(74,222,128,.16)),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);pointer-events:none}
+.banner{position:relative;width:min(560px,88vw);aspect-ratio:828/464;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.07);box-shadow:0 0 0 1px rgba(0,0,0,.7),0 30px 90px rgba(0,0,0,.85),0 0 70px rgba(185,195,255,.1);animation:bob 6s ease-in-out infinite}
+/* noir banner: black and white, lightning flicker, a quick black-and-white glitch, dark fog drifting across */
+.banner img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.3) brightness(.78);animation:noir 9s infinite}
+.banner i{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 38%,rgba(0,0,0,.78) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 1px,transparent 1px 3px);pointer-events:none}
+.banner::before,.banner::after{content:"";position:absolute;z-index:2;top:-15%;left:0;width:75%;height:130%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,transparent);filter:blur(8px);pointer-events:none;animation:fog 15s linear infinite}
+.banner::after{top:5%;width:60%;opacity:.85;animation-duration:21s;animation-delay:-11s}
+@keyframes fog{from{transform:translateX(-120%)}to{transform:translateX(175%)}}
 @keyframes bob{50%{transform:translateY(-8px)}}
-@keyframes gj{0%,92%,100%{transform:none;filter:saturate(.85) contrast(1.08) brightness(.9)}93%{transform:translate(-6px,1px) skewX(-3deg);filter:hue-rotate(95deg) saturate(1.7)}95%{transform:translate(5px,-1px);filter:hue-rotate(-70deg) saturate(1.4)}96.5%{transform:none;filter:saturate(.85) contrast(1.08) brightness(.9)}}
+@keyframes noir{0%,60%,66%,84%,90%,100%{filter:grayscale(1) contrast(1.3) brightness(.78);transform:none}61%{filter:grayscale(1) contrast(1.7) brightness(1.75)}61.8%{filter:grayscale(1) contrast(1.3) brightness(.5)}62.8%{filter:grayscale(1) contrast(1.8) brightness(2)}64%{filter:grayscale(1) contrast(1.4) brightness(.9)}86%{transform:translate(-6px,0) skewX(-5deg);filter:grayscale(1) contrast(1.6) brightness(.55)}87.5%{transform:translate(5px,0) skewX(2deg)}88.5%{transform:none}}
 .enter{display:inline-flex;align-items:center;gap:10px;font:500 14px/1 var(--mono);letter-spacing:.06em;color:var(--fg);padding:13px 19px;border-radius:999px;border:1px solid var(--line);background:rgba(14,14,20,.88);transition:border-color .25s,box-shadow .25s}
 .enter b{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.6s ease-in-out infinite}
 #gate:hover .enter{border-color:var(--green);box-shadow:0 0 28px rgba(74,222,128,.25)}
 @keyframes pulse{50%{opacity:.3}}
-.term{display:grid;gap:5px;width:min(300px,86vw);min-height:4.4em;text-align:left;font:400 12px/1.3 var(--mono);color:var(--muted);text-shadow:0 0 8px var(--ink)}
-.term .ok{color:var(--green)}
-.term .pbar{display:inline-block;vertical-align:middle;width:92px;height:7px;margin:0 8px 2px;border-radius:99px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 0 10px rgba(0,0,0,.6);overflow:hidden}
-.term .pbar i{position:relative;display:block;width:0;height:100%;border-radius:inherit;background:#000;box-shadow:0 0 8px rgba(255,255,255,.2);overflow:hidden;transition:width .25s}
-.term .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%);animation:shine 1.1s linear infinite}
+.term{display:grid;gap:5px;width:min(300px,86vw);min-height:6em;text-align:left;font:400 12px/1.3 var(--mono);color:var(--muted);text-shadow:0 0 8px var(--ink)}
+/* access granted: black text on a terminal highlight that grows as it types */
+.term .ok{justify-self:start;color:#000;background:#cfd0d8;padding:2px 6px 1px;border-radius:2px;font-weight:600;text-shadow:none;box-shadow:0 0 14px rgba(0,0,0,.65)}
+/* decrypting bar: black and segmented, runs to 100 with a sweep, blinks when done */
+.term .pbar{display:inline-block;vertical-align:middle;width:92px;height:7px;margin:0 8px 2px;border-radius:2px;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 10px rgba(0,0,0,.6);overflow:hidden}
+.term .pbar i{position:relative;display:block;width:0;height:100%;background:repeating-linear-gradient(90deg,#000 0 6px,rgba(0,0,0,.5) 6px 7px);overflow:hidden}
+.term .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:translateX(-100%);animation:shine 1s linear infinite}
 @keyframes shine{to{transform:translateX(100%)}}
-.term .bh{display:inline-block;width:1.25em;height:1.15em;margin-left:7px;vertical-align:-3px;overflow:visible;filter:drop-shadow(0 0 4px rgba(255,77,141,.75));animation:beat 1.2s ease-in-out infinite}
-.term .bh path{transform-box:view-box;transform-origin:12px 20px}
-.term .bh .l{animation:brkL 2.6s ease-in-out infinite}
-.term .bh .r{animation:brkR 2.6s ease-in-out infinite}
-@keyframes brkL{0%,35%,100%{transform:none}50%,80%{transform:translate(-1.8px,.6px) rotate(-12deg)}}
-@keyframes brkR{0%,35%,100%{transform:none}50%,80%{transform:translate(1.8px,.6px) rotate(12deg)}}
-@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(.97)}}
+.term .done .pbar i{animation:pflash .4s steps(1) 2}
+@keyframes pflash{50%{background:#fff}}
+.term .pct{color:var(--fg)}
+.term .hex{white-space:pre;overflow:hidden;color:#5d5d6e}
+.term .hex b{font-weight:600;color:#e8e8f0}
+/* heart emoji: beats, cracks, then explodes */
+.term .hrt{display:inline-block;margin-left:7px;font-size:13px;line-height:1;vertical-align:-1px;transform-origin:50% 60%;animation:hbeat .62s ease-in-out 2}
+@keyframes hbeat{0%,100%{transform:scale(1)}20%{transform:scale(1.32)}40%{transform:scale(.94)}60%{transform:scale(1.16)}}
+.term .hrt.crack{animation:crack .45s linear 1}
+@keyframes crack{0%,100%{transform:none}20%{transform:translate(-1.5px,0) rotate(-9deg)}40%{transform:translate(1.5px,0) rotate(9deg)}60%{transform:translate(-1px,0) rotate(-6deg) scale(1.12)}80%{transform:translate(1px,0) rotate(5deg) scale(1.25)}}
+.term .hrt.gone{animation:hpop .14s ease-out forwards}
+@keyframes hpop{to{transform:scale(1.8);opacity:0}}
+.boom{position:fixed;z-index:40;width:0;height:0;pointer-events:none}
+.boom i{position:absolute;left:0;top:0;display:block;font-style:normal;line-height:1}
+.boom .sh{border-radius:1px;box-shadow:0 0 6px rgba(255,30,60,.55)}
+.boom .ring{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,40,70,.85);box-shadow:0 0 12px rgba(255,40,70,.6)}
 #gate{gap:20px}
 .banner{width:min(500px,84vw)}
-.banner .track{position:absolute;left:0;right:0;top:-25%;height:22%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.1),transparent);pointer-events:none;animation:track 5s linear infinite}
+.banner .track{position:absolute;z-index:3;left:0;right:0;top:-25%;height:16%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.42) 45%,rgba(255,255,255,.07) 55%,transparent);pointer-events:none;animation:track 6s linear infinite}
 @keyframes track{0%{top:-25%}55%,100%{top:110%}}
 #gate.burst .banner,#gate.burst .enter,#gate.burst .term{animation:burst .42s steps(3) 1}
-@keyframes burst{0%{transform:none;filter:none}25%{transform:translate(-9px,2px) skewX(-7deg);filter:hue-rotate(100deg) contrast(1.5)}50%{transform:translate(7px,-3px);filter:saturate(2)}75%{transform:translate(-4px,1px) skewX(5deg);filter:hue-rotate(-80deg)}100%{transform:none;filter:none}}
+@keyframes burst{0%{transform:none;filter:none}25%{transform:translate(-9px,2px) skewX(-7deg);filter:grayscale(1) contrast(1.8) brightness(1.5)}50%{transform:translate(7px,-3px);filter:invert(1)}75%{transform:translate(-4px,1px) skewX(5deg);filter:grayscale(1) brightness(.4)}100%{transform:none;filter:none}}
 </style>
 <button id="gate" type="button" aria-label="Click here to enter">
   <span class="gbg" aria-hidden="true"></span><span class="gtint" aria-hidden="true"></span>
   <canvas id="gate-rain" aria-hidden="true"></canvas>
   <span class="banner"><img src="img/swag.jpg" alt="SWAG written across four raised palms" width="828" height="464"><i></i><b class="track"></b></span>
   <span class="enter"><b></b>click here to enter</span>
-  <span class="term" id="term" aria-live="polite"><span></span><span></span><span></span></span>
+  <span class="term" id="term" aria-live="polite"><span></span><span></span><span class="hex" aria-hidden="true"></span><span></span></span>
 </button>
 
 <style>
@@ -107,9 +122,8 @@ main{position:relative;z-index:2;min-height:100vh;min-height:100svh;display:grid
 .pill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .av{position:relative;width:118px;height:118px;margin:6px auto 20px}
 .av canvas{position:absolute;left:50%;top:50%;width:360px;height:360px;transform:translate(-50%,-58%);-webkit-mask-image:radial-gradient(closest-side,#000 50%,transparent 100%);mask-image:radial-gradient(closest-side,#000 50%,transparent 100%);pointer-events:none;z-index:0}
-.av img{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 0 7px rgba(139,92,246,.1),0 0 34px rgba(139,92,246,.5);animation:breathe 4.5s ease-in-out infinite}
-@keyframes breathe{50%{box-shadow:0 0 0 1px rgba(255,255,255,.28),0 0 0 8px rgba(139,92,246,.17),0 0 52px rgba(139,92,246,.72)}}
-.who{margin:-4px 0 8px;font:700 13px/1 var(--mono);letter-spacing:.22em;padding-left:.22em;color:#000;text-shadow:0 0 1px rgba(255,255,255,.95),0 0 5px rgba(255,255,255,.6),0 0 14px rgba(190,195,255,.35)}
+.av img{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.65)}
+.who{margin:-4px 0 8px;font:700 13px/1 var(--mono);letter-spacing:.22em;padding-left:.22em;color:#000;text-shadow:none}
 h1{position:relative;margin:0 0 12px;font:700 clamp(30px,8.6vw,42px)/1.04 var(--sans);letter-spacing:-1.5px;text-wrap:balance;text-shadow:0 0 6px var(--ink),0 0 26px rgba(139,92,246,.45)}
 h1 em{font-style:normal;color:#000;text-shadow:0 0 1px rgba(255,255,255,.95),0 0 7px rgba(255,255,255,.55),0 0 20px rgba(190,195,255,.35)}
 h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;opacity:0;pointer-events:none;text-shadow:none}
@@ -259,19 +273,56 @@ function rain(cv,o){
 let entered=false;
 rain(document.getElementById('gate-rain'),{fs:15,ms:60,fade:.07,color:'rgba(0,0,0,.92)',head:'#000',stroke:'rgba(170,178,220,.24)',headStroke:'rgba(230,234,255,.55)',lw:2.2,live:()=>!entered});
 const term=document.getElementById('term').children;
-let pct=0,loaded=false,failed=false,l1=false,l3=false,barI=null,barT=null;
-const HEART='<svg class="bh" viewBox="0 0 24 22" aria-hidden="true"><defs><linearGradient id="bhg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path class="l" fill="url(#bhg)" d="M12 4.2C10.4 1.4 6.9.6 4.4 2.3 1.6 4.2 1.2 8.3 3.4 11.1 5.4 13.7 9.2 17 12 20.6L10.6 14.6 13.2 11.2 10.4 7.6Z"/><path class="r" fill="url(#bhg)" d="M12 4.2C13.6 1.4 17.1.6 19.6 2.3 22.4 4.2 22.8 8.3 20.6 11.1 18.6 13.7 14.8 17 12 20.6L10.6 14.6 13.2 11.2 10.4 7.6Z"/></svg>';
+let pct=0,loaded=false,failed=false;
 function typeLine(el,text,cb){if(reduce){el.textContent=text;cb&&cb();return;}let i=0;const iv=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(iv);cb&&cb();}},30);}
-function render(){
-  if(!l1)return;
-  if(!failed){
-    const p=loaded?100:pct;
-    if(!barI){term[1].innerHTML='&gt; decrypting audio<span class="pbar"><i></i></span><span class="pct"></span>';barI=term[1].querySelector('.pbar i');barT=term[1].querySelector('.pct');}
-    barI.style.width=p+'%';barT.textContent=p+'%';
-  }
-  if((loaded||failed)&&!l3){l3=true;term[2].className='ok';typeLine(term[2],'> access granted');}
+
+/* heart emoji: beats twice, cracks, then explodes into pieces and is gone */
+function heart(line){
+  const h=document.createElement('span');h.className='hrt';h.textContent='❤️';line.appendChild(h);
+  if(reduce)return;
+  setTimeout(()=>{h.textContent='💔';h.classList.add('crack');},1300);
+  setTimeout(()=>boom(h),1760);
 }
-typeLine(term[0],'> connecting to imsad.lol',()=>{term[0].insertAdjacentHTML('beforeend',HEART);l1=true;render();});
+function boom(h){
+  const r=h.getBoundingClientRect(),box=document.createElement('div');
+  box.className='boom';box.style.left=(r.left+r.width/2)+'px';box.style.top=(r.top+r.height/2)+'px';
+  document.body.appendChild(box);h.classList.add('gone');
+  const ring=document.createElement('i');ring.className='ring';box.appendChild(ring);
+  ring.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:.9},{transform:'translate(-50%,-50%) scale(3.4)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+  const COL=['#ff1a3c','#e00028','#ff4d6d','#b3001b','#ff7a90'];
+  for(let i=0;i<26;i++){
+    const p=document.createElement('i');
+    if(i<7){p.textContent='❤️';p.style.fontSize=(5+Math.random()*5)+'px';}
+    else{p.className='sh';p.style.width=(2+Math.random()*4)+'px';p.style.height=(2+Math.random()*5)+'px';p.style.background=COL[(Math.random()*COL.length)|0];}
+    box.appendChild(p);
+    const a=Math.random()*6.283,d=26+Math.random()*60,dx=Math.cos(a)*d,dy=Math.sin(a)*d*.8-12,rot=(Math.random()-.5)*720;
+    p.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},{transform:'translate(-50%,-50%) translate('+dx*.75+'px,'+dy*.75+'px) rotate('+rot*.6+'deg)',opacity:1,offset:.45},{transform:'translate(-50%,-50%) translate('+dx+'px,'+(dy+32)+'px) rotate('+rot+'deg) scale(.4)',opacity:0}],{duration:750+Math.random()*550,easing:'cubic-bezier(.12,.75,.35,1)',fill:'forwards'});
+  }
+  setTimeout(()=>box.remove(),1500);
+}
+
+/* decrypting: the bar runs to 100 at its own pace (never ahead of the real download) while bytes unscramble into the file name */
+const FILE='bestfriend_became_barbwire.mp3',BYTES='0123456789abcdef#%?/\\|*~';
+function decrypt(){
+  term[1].innerHTML='&gt; decrypting audio<span class="pbar"><i></i></span><span class="pct">00%</span>';
+  const bar=term[1].querySelector('.pbar i'),pc=term[1].querySelector('.pct'),hx=term[2];
+  let shown=0,hold=0,last=performance.now();
+  const iv=setInterval(()=>{
+    const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now;
+    const cap=loaded||failed?100:pct;
+    if(hold>0)hold-=dt;
+    else if(shown<cap){shown=Math.min(cap,shown+dt*(reduce?500:36)*(.3+Math.random()*1.4));if(!reduce&&shown<93&&Math.random()<.05)hold=.1+Math.random()*.3;}
+    const p=Math.floor(shown),k=Math.floor(shown/100*FILE.length);
+    bar.style.width=p+'%';pc.textContent=(p<10?'0':'')+p+'%';
+    let s='';for(let i=k;i<FILE.length;i++)s+=BYTES[(Math.random()*BYTES.length)|0];
+    hx.innerHTML='  ↳ <b>'+FILE.slice(0,k)+'</b>'+s;
+    if(shown>=100){
+      clearInterval(iv);term[1].classList.add('done');hx.innerHTML='  ↳ <b>'+FILE+'</b> ✓';
+      setTimeout(()=>{term[3].className='ok';typeLine(term[3],'> access granted');},420);
+    }
+  },45);
+}
+typeLine(term[0],'> connecting to imsad.lol',()=>{heart(term[0]);setTimeout(decrypt,250);});
 
 /* music + night ambience: fetch the song with real progress, both start on enter, both pause when the page is hidden */
 const gate=document.getElementById('gate'),song=document.getElementById('song'),amb=document.getElementById('amb'),snd=document.getElementById('snd'),sndt=document.getElementById('sndt');
@@ -279,16 +330,16 @@ let blob=null;
 fetch(SONG).then(r=>{
   if(!r.ok)throw new Error('no song');
   const total=+r.headers.get('content-length')||0,rd=r.body&&r.body.getReader?r.body.getReader():null;
-  const ready=b=>{blob=URL.createObjectURL(b);loaded=true;render();};
+  const ready=b=>{blob=URL.createObjectURL(b);loaded=true;};
   if(!rd||!total)return r.blob().then(ready);
   let got=0;const chunks=[];
   const pump=()=>rd.read().then(({done,value})=>{
     if(done){ready(new Blob(chunks,{type:'audio/mpeg'}));return;}
-    chunks.push(value);got+=value.length;pct=Math.min(99,Math.floor(got/total*100));render();
+    chunks.push(value);got+=value.length;pct=Math.min(99,Math.floor(got/total*100));
     return pump();
   });
   return pump();
-}).catch(()=>{failed=true;render();});
+}).catch(()=>{failed=true;});
 
 let userPaused=false;
 function setUI(){const on=!song.paused;snd.classList.toggle('paused',!on);sndt.textContent=on?TITLE:'paused';snd.setAttribute('aria-label',on?'Pause music':'Play music');}
