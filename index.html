@@ -67,11 +67,12 @@ a{color:inherit}
 .enter{display:inline-flex;align-items:center;gap:10px;font:500 14px/1 var(--mono);letter-spacing:.06em;color:var(--fg);padding:12px 19px 12px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(14,14,20,.88);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .25s,box-shadow .25s,transform .15s}
 .enter:hover{border-color:var(--green);box-shadow:0 0 28px rgba(74,222,128,.25)}
 .enter:active{transform:scale(.97)}
-/* animated mouse emoji that keeps clicking */
-.enter .ms{position:relative;display:inline-block;font-size:17px;line-height:1;transform-origin:50% 85%;animation:mclick 1.8s ease-in-out infinite}
-.enter .ms::after{content:"";position:absolute;left:50%;top:4%;width:8px;height:8px;margin-left:-4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);opacity:0;animation:mring 1.8s ease-out infinite}
-@keyframes mclick{0%,100%{transform:translate(0,0) rotate(-10deg)}30%{transform:translate(2px,-3px) rotate(-6deg)}42%{transform:translate(2px,-1px) rotate(-6deg) scale(.84)}52%{transform:translate(2px,-2px) rotate(-6deg) scale(1)}70%{transform:translate(0,0) rotate(-10deg)}}
-@keyframes mring{0%,40%{opacity:0;transform:scale(.4)}43%{opacity:.95;transform:scale(.6)}68%,100%{opacity:0;transform:scale(2.6)}}
+/* Mac-style arrow pointer that glides in and clicks */
+.enter .cur{position:relative;display:inline-block;flex:none;width:14px;height:18px;transform-origin:3px 2px;animation:cmove 2s ease-in-out infinite}
+.enter .cur svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))}
+.enter .cur::after{content:"";position:absolute;left:2px;top:1px;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);opacity:0;animation:cring 2s ease-out infinite}
+@keyframes cmove{0%,100%{transform:translate(-4px,5px)}35%{transform:translate(1px,0)}45%{transform:translate(1px,0) scale(.82)}55%{transform:translate(1px,0) scale(1)}78%{transform:translate(-4px,5px)}}
+@keyframes cring{0%,43%{opacity:0;transform:scale(.4)}46%{opacity:.95;transform:scale(.7)}72%,100%{opacity:0;transform:scale(2.6)}}
 @keyframes pulse{50%{opacity:.3}}
 .term{display:grid;gap:5px;width:min(300px,86vw);min-height:6em;text-align:left;font:400 12px/1.3 var(--mono);color:var(--muted);text-shadow:0 0 8px var(--ink)}
 /* access granted: black text on a terminal highlight that grows as it types */
@@ -107,7 +108,7 @@ a{color:inherit}
   <span class="gbg" aria-hidden="true"></span><span class="gtint" aria-hidden="true"></span>
   <canvas id="gate-rain" aria-hidden="true"></canvas>
   <span class="banner"><img src="img/swag.jpg" alt="SWAG written across four raised palms" width="828" height="464"><i></i><b class="track"></b></span>
-  <button class="enter" id="enter" type="button"><span class="ms" aria-hidden="true">🖱️</span>click here to enter</button>
+  <button class="enter" id="enter" type="button"><span class="cur" aria-hidden="true"><svg viewBox="0 0 20 24"><path d="M3 1.5V19.5L7.6 15.2L10.8 22.1L13.8 20.7L10.6 14H17Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>click here to enter</button>
   <span class="term" id="term" aria-live="polite"><span></span><span></span><span class="hex" aria-hidden="true"></span><span></span></span>
 </div>
 
