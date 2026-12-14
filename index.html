@@ -135,7 +135,7 @@ const tick=()=>{clock.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2
 tick();setInterval(tick,30000);
 
 const vc=document.getElementById('vc');
-fetch('https://countapi.mileshilliard.com/api/v1/hit/'+NAME+'-site-views')
+fetch('https://countapi.mileshilliard.com/api/v1/hit/prettyusers-xyz-views')
   .then(r=>r.text())
   .then(t=>{let n;try{const j=JSON.parse(t);n=j.value??j.count??j.hits;}catch(e){n=parseInt(t,10);}if(Number.isFinite(+n))vc.textContent=(+n).toLocaleString('en-GB');})
   .catch(()=>{});
