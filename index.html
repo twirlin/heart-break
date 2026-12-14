@@ -473,6 +473,7 @@ song.addEventListener('play',setUI);song.addEventListener('pause',setUI);
 function quiet(p){if(p&&p.catch)p.catch(()=>{});}
 function playAll(){if(actx&&actx.state!=='running')quiet(actx.resume());quiet(song.play());quiet(amb.play());}
 /* music visualiser: listen to the song (started from the enter tap, as phones require) */
+const AMB_VOL=.78;let ambRouted=false;
 function setupViz(){
   if(actx||reduce)return;
   try{
@@ -481,6 +482,7 @@ function setupViz(){
     actx=new AC();const src=actx.createMediaElementSource(song);
     an=actx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.78;
     src.connect(an);an.connect(actx.destination);fd=new Uint8Array(an.frequencyBinCount);
+    try{const as=actx.createMediaElementSource(amb),ag=actx.createGain();ag.gain.value=AMB_VOL;as.connect(ag);ag.connect(actx.destination);ambRouted=true;}catch(e){}
     document.body.classList.add('viz');
   }catch(e){actx=null;an=null;}
 }
@@ -497,7 +499,7 @@ enterBtn.addEventListener('click',()=>{
   setTimeout(()=>{document.documentElement.classList.remove('gated');scrollTo(0,0);gate.classList.add('out');document.body.classList.add('in');startMain();},reduce?0:400);
   setTimeout(()=>{gate.hidden=true;},1350);
   setTimeout(faces,1400);
-  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();quiet(amb.play());}catch(e){}
+  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;if(!ambRouted)amb.volume=AMB_VOL;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();quiet(amb.play());}catch(e){}
 });
 snd.addEventListener('click',()=>{if(song.paused){userPaused=false;playAll();}else{userPaused=true;pauseAll();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();return;}if(entered){if(!userPaused)playAll();}else if(ambOn)quiet(amb.play());});
@@ -721,7 +723,7 @@ function thunder(){
   if(!noiseBuf){const n=actx.sampleRate*3;noiseBuf=actx.createBuffer(1,n,actx.sampleRate);const d=noiseBuf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5;}}
   const src=actx.createBufferSource(),lp=actx.createBiquadFilter(),g=actx.createGain(),t=actx.currentTime;
   src.buffer=noiseBuf;lp.type='lowpass';lp.frequency.value=140+Math.random()*120;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+2.9);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+2.9);
   src.connect(lp);lp.connect(g);g.connect(actx.destination);src.start(t);src.stop(t+3);
 }
 function boltLine(x0,y0,len,spread,dir){const pts=[[x0,y0]];let x=x0,y=y0;while(y<y0+len){y+=7+Math.random()*15;x+=(dir?dir*(3+Math.random()*9):0)+(Math.random()-.5)*spread;pts.push([x,y]);}return pts;}
