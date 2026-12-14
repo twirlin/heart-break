@@ -47,10 +47,27 @@ a{color:inherit}
 @keyframes pulse{50%{opacity:.3}}
 .term{display:grid;gap:5px;width:min(300px,86vw);min-height:4.4em;text-align:left;font:400 12px/1.3 var(--mono);color:var(--muted);text-shadow:0 0 8px var(--ink)}
 .term .ok{color:var(--green)}
+.term .bar{color:var(--green);text-shadow:0 0 8px rgba(74,222,128,.6)}
+.term .bar0{color:#3a3a4a}
+#gate{gap:20px}
+#gate-fog{opacity:.85}
+.logo{position:relative;display:block;margin-bottom:-4px;font:700 clamp(64px,21vw,132px)/.88 var(--sans);letter-spacing:-.055em;color:#eef0f4;text-shadow:0 0 22px rgba(74,222,128,.35),0 0 70px rgba(139,92,246,.4);animation:flick 7s infinite}
+.logo::before,.logo::after{content:attr(data-t);position:absolute;inset:0;opacity:0;text-shadow:none}
+.logo::before{color:var(--green);animation:lg 4.2s infinite}
+.logo::after{color:var(--purple);animation:lg 4.2s .06s infinite}
+@keyframes lg{0%,85%,100%{opacity:0;transform:none}86%{opacity:.9;transform:translate(-6px,2px);clip-path:inset(8% 0 62% 0)}88%{opacity:.9;transform:translate(6px,-2px);clip-path:inset(55% 0 10% 0)}90%{opacity:.9;transform:translate(-3px,0);clip-path:inset(32% 0 38% 0)}92%{opacity:0}}
+@keyframes flick{0%,93%,100%{opacity:1}94%{opacity:.35}95%{opacity:1}96.5%{opacity:.55}97.5%{opacity:1}}
+.banner{width:min(500px,84vw)}
+.banner .track{position:absolute;left:0;right:0;top:-25%;height:22%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.1),transparent);pointer-events:none;animation:track 5s linear infinite}
+@keyframes track{0%{top:-25%}55%,100%{top:110%}}
+#gate.burst .logo,#gate.burst .banner,#gate.burst .enter{animation:burst .42s steps(3) 1}
+@keyframes burst{0%{transform:none;filter:none}25%{transform:translate(-9px,2px) skewX(-7deg);filter:hue-rotate(100deg) contrast(1.5)}50%{transform:translate(7px,-3px);filter:saturate(2)}75%{transform:translate(-4px,1px) skewX(5deg);filter:hue-rotate(-80deg)}100%{transform:none;filter:none}}
 </style>
-<button id="gate" type="button">
+<button id="gate" type="button" aria-label="Click here to enter">
   <canvas id="gate-rain" aria-hidden="true"></canvas>
-  <span class="banner"><img src="img/swag.jpg" alt="SWAG written across four raised palms" width="828" height="464"><i></i></span>
+  <canvas id="gate-fog" aria-hidden="true"></canvas>
+  <span class="logo" data-t="FAiL" aria-hidden="true">FAiL</span>
+  <span class="banner"><img src="img/swag.jpg" alt="SWAG written across four raised palms" width="828" height="464"><i></i><b class="track"></b></span>
   <span class="enter"><b></b>click here to enter</span>
   <span class="term" id="term" aria-live="polite"><span></span><span></span><span></span></span>
 </button>
@@ -82,7 +99,7 @@ h1::after{color:var(--green);animation:gl 5.5s .07s infinite}
 .bio .s{color:var(--green);text-shadow:0 0 10px rgba(74,222,128,.7)}
 .socials{display:grid;gap:8px;text-align:left}
 /* every row gets its own brand colour (--c): tinted background, border, glow and a solid icon box */
-.row{--c:139,92,246;display:grid;grid-template-columns:36px 62px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 12px 10px 10px;border-radius:16px;border:1px solid rgba(var(--c),.55);background:linear-gradient(120deg,rgba(var(--c),.3),rgba(var(--c),.1) 55%,rgba(10,10,15,.9));box-shadow:0 0 30px rgba(var(--c),.18);color:var(--fg);font:inherit;text-align:left;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
+.row{--c:139,92,246;display:grid;grid-template-columns:36px 62px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 12px 10px 10px;border-radius:16px;border:1px solid rgba(var(--c),.55);background:linear-gradient(120deg,rgba(var(--c),.3),rgba(var(--c),.1) 55%,rgba(10,10,15,.74));box-shadow:0 0 30px rgba(var(--c),.18);color:var(--fg);font:inherit;text-align:left;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
 a.row,button.row{cursor:pointer}
 .row .ic{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:rgb(var(--c));box-shadow:0 0 16px rgba(var(--c),.55)}
 .row svg{width:18px;height:18px;fill:#fff}
@@ -93,7 +110,7 @@ a.row:hover .act,a.row:focus-visible .act,button.row:hover .act,button.row:focus
 a.row:hover,a.row:focus-visible,button.row:hover,button.row:focus-visible,.row.dc:hover,.row.dc:focus-within{outline:none;transform:translateY(-2px);border-color:rgba(var(--c),.95);box-shadow:0 0 0 3px rgba(var(--c),.14),0 0 36px rgba(var(--c),.42)}
 button.row.ok .act{background:var(--green);color:#06140b;box-shadow:0 0 22px rgba(74,222,128,.6)}
 /* brand colours */
-.row.og{--c:210,210,225;background:#000;border-color:transparent;box-shadow:0 0 28px rgba(255,255,255,.1)}
+.row.og{--c:210,210,225;background:linear-gradient(120deg,rgba(255,255,255,.17),rgba(255,255,255,.06) 55%,rgba(10,10,15,.74));border-color:transparent;box-shadow:0 0 28px rgba(255,255,255,.1)}
 .row.gh{--c:210,210,225}
 .row.og .ic,.row.gh .ic{background:#000;box-shadow:0 0 14px rgba(255,255,255,.14)}
 .row .ic.og{color:#fff;font:800 8px/1 var(--sans);letter-spacing:-.02em}
@@ -183,7 +200,7 @@ const SONG='bestfriend_became_barbwire.mp3',TITLE='bestfriend became barbwire';
 const DISCORD='juliawolf',SIGNAL='xxo.10';
 
 /* hacker code rain, used on the front screen and inside the card */
-const CH='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF';
+const CH='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン心碎夜鬼梦爱零一电网黑客代码雾烟影失败0123456789ABCDEF';
 function rain(cv,o){
   const c=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
   let w=0,h=0,cols=0,ys=[],sp=[],last=0;
@@ -215,7 +232,7 @@ let pct=0,loaded=false,failed=false,l1=false,l3=false;
 function typeLine(el,text,cb){if(reduce){el.textContent=text;cb&&cb();return;}let i=0;const iv=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(iv);cb&&cb();}},30);}
 function render(){
   if(!l1)return;
-  if(!failed)term[1].textContent='> decrypting audio · '+(loaded?100:pct)+'%';
+  if(!failed){const p=loaded?100:pct,n=Math.round(p/10);term[1].innerHTML='&gt; decrypting audio [<span class="bar">'+'█'.repeat(n)+'</span><span class="bar0">'+'░'.repeat(10-n)+'</span>] '+p+'%';}
   if((loaded||failed)&&!l3){l3=true;term[2].className='ok';typeLine(term[2],'> access granted');}
 }
 typeLine(term[0],'> connecting to heart-break',()=>{l1=true;render();});
@@ -243,10 +260,10 @@ song.addEventListener('play',setUI);song.addEventListener('pause',setUI);
 function tryPlay(){const p=song.play();if(p&&p.catch)p.catch(()=>{});}
 gate.addEventListener('click',()=>{
   if(entered)return;entered=true;
-  gate.classList.add('out');document.body.classList.add('in');
-  setTimeout(()=>{gate.hidden=true;},950);
-  setTimeout(faces,1000);
-  startCard();
+  gate.classList.add('burst');
+  setTimeout(()=>{gate.classList.add('out');document.body.classList.add('in');startCard();},reduce?0:400);
+  setTimeout(()=>{gate.hidden=true;},1350);
+  setTimeout(faces,1400);
   try{song.src=blob||SONG;song.volume=.6;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();}catch(e){}
 });
 snd.addEventListener('click',()=>{if(song.paused){userPaused=false;tryPlay();}else{userPaused=true;song.pause();}});
@@ -304,6 +321,24 @@ function puff(rgb,seed){
   x.putImageData(img,0,0);return c;
 }
 const SP={g:[puff([74,222,128],11),puff([52,211,110],29),puff([34,197,94],47)],l:puff([134,239,172],83),p:[puff([139,92,246],97),puff([167,139,250],131),puff([124,58,237],157)]};
+
+/* misty fog rolling across the front screen */
+(function(){
+  const fc=document.getElementById('gate-fog'),fx=fc.getContext('2d'),FS=[puff([200,205,215],171),puff([165,175,185],191),puff([150,230,185],211)];
+  let fw=1,fh=1;const fp=[];
+  function ffit(){fw=fc.width=Math.max(1,Math.round(innerWidth*.5));fh=fc.height=Math.max(1,Math.round(innerHeight*.5));}
+  ffit();addEventListener('resize',ffit);
+  function fspawn(p,init){const big=Math.max(fw,fh);p.s=big*(.5+Math.random()*.6);p.x=init?Math.random()*fw:-p.s*.5;p.y=fh*(.45+Math.random()*.6);p.vx=.08+Math.random()*.22;p.vy=(Math.random()-.5)*.04;p.r=Math.random()*6.28;p.vr=(Math.random()-.5)*.0012;p.img=FS[Math.random()<.8?(Math.random()*2)|0:2];p.a=.16+Math.random()*.22;return p;}
+  for(let i=0;i<(innerWidth<700?12:18);i++)fp.push(fspawn({},true));
+  function ff(){
+    if(entered){fx.clearRect(0,0,fw,fh);return;}
+    fx.clearRect(0,0,fw,fh);fx.globalCompositeOperation='lighter';
+    for(const p of fp){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.x-p.s/2>fw)fspawn(p,false);draw(fx,p,p.a);}
+    fx.globalAlpha=1;fx.globalCompositeOperation='source-over';
+    if(!reduce)requestAnimationFrame(ff);
+  }
+  ff();
+})();
 
 /* green smoke pouring down from the top of the screen */
 const cv=document.getElementById('smoke'),cx=cv.getContext('2d');
