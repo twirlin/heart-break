@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>404 | imsad.lol</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08080c">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=2">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fg:#f4f4f8;--muted:#a1a1b5;--line:#23232e;--sans:"Space Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#050508}
+body{color:var(--fg);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;background:linear-gradient(180deg,#141d46 0%,#0c1233 30%,#070a17 65%,#050508 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.moon{position:fixed;top:8vh;right:10vw;width:clamp(64px,15vw,120px);aspect-ratio:1;border-radius:50%;background:#d9d7d0 url(/img/moon.jpg) center/cover;box-shadow:inset -5px -4px 12px rgba(0,0,0,.22),0 0 24px rgba(235,238,255,.34),0 0 80px rgba(190,200,255,.2);animation:float 9s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(-14px,8px)}}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(5,5,8,.8) 100%)}
+main{position:relative;z-index:2;height:100%;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+.term{font:400 13px/1.4 var(--mono);color:var(--muted)}
+h1{position:relative;margin:0;font:700 clamp(96px,30vw,190px)/.9 var(--sans);letter-spacing:-6px;color:#000;text-shadow:0 0 2px rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.5),0 0 40px rgba(190,195,255,.3)}
+h1::before,h1::after{content:"404";position:absolute;inset:0;opacity:0;text-shadow:none}
+h1::before{color:#8b5cf6;animation:gl 4.5s infinite}
+h1::after{color:#fff;animation:gl 4.5s .08s infinite}
+@keyframes gl{0%,88%,100%{opacity:0;transform:none}89%{opacity:.8;transform:translate(-5px,2px);clip-path:inset(15% 0 55% 0)}91%{opacity:.8;transform:translate(5px,-2px);clip-path:inset(60% 0 10% 0)}93%{opacity:0}}
+p{margin:0;font:500 18px/1.4 var(--sans);color:#d6d6e2}
+a.back{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:12px 19px 12px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(14,14,20,.88);color:var(--fg);font:500 14px/1 var(--mono);letter-spacing:.06em;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:border-color .25s,box-shadow .25s,transform .15s}
+a.back:hover,a.back:active,a.back:focus-visible{outline:none;border-color:#000;box-shadow:0 0 0 2px #000,0 0 24px rgba(0,0,0,.85)}
+a.back svg{width:14px;height:18px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.05;z-index:3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<span class="moon" aria-hidden="true"></span>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="vig"></div>
+<main>
+  <div class="term">&gt; page not found</div>
+  <h1>404</h1>
+  <p>this page got lost in the dark</p>
+  <a class="back" href="/"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M3 1.5V19.5L7.6 15.2L10.8 22.1L13.8 20.7L10.6 14H17Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>take me back</a>
+</main>
+<div class="grain" id="grain" aria-hidden="true"></div>
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,DPR=Math.min(1.5,devicePixelRatio||1);
+/* grain */
+(function(){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),d=x.createImageData(96,96);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}x.putImageData(d,0,0);document.getElementById('grain').style.backgroundImage='url('+c.toDataURL()+')';})();
+/* stars */
+(function(){const c=document.getElementById('stars'),x=c.getContext('2d'),st=[];let w,h;
+  function fit(){w=c.width=innerWidth;h=c.height=innerHeight;}fit();addEventListener('resize',fit);
+  for(let i=0;i<110;i++)st.push({x:Math.random(),y:Math.pow(Math.random(),1.6)*.75,r:Math.random()<.12?1.4:.7+Math.random()*.5,p:Math.random()*6.28,v:.04+Math.random()*.12});
+  let last=0;(function f(t){if(t-last>110){last=t;x.clearRect(0,0,w,h);x.fillStyle='#e8ecff';for(const s of st){s.p+=s.v;x.globalAlpha=(.35+.45*(.5+.5*Math.sin(s.p)))*(1-s.y);x.beginPath();x.arc(s.x*w,s.y*h,s.r,0,6.283);x.fill();}x.globalAlpha=1;}if(!reduce)requestAnimationFrame(f);})(0);
+})();
+/* black code rain */
+(function(){if(reduce)return;const CH='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン心碎夜鬼梦爱零一电网黑客代码雾烟影失败0123456789ABCDEF404';
+  const cv=document.getElementById('rain'),c=cv.getContext('2d'),fs=14;let w,h,cols,ys=[],sp=[],last=0;
+  function fit(){w=innerWidth;h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;c.setTransform(DPR,0,0,DPR,0,0);cols=Math.ceil(w/fs);ys=[];sp=[];for(let i=0;i<cols;i++){ys.push(Math.random()*-(h/fs));sp.push(.55+Math.random()*.7);}}fit();addEventListener('resize',fit);
+  (function t(n){if(n-last>55){last=n;c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.075)';c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';c.font='600 '+fs+'px "JetBrains Mono",monospace';c.textBaseline='top';c.lineWidth=2.2;c.lineJoin='round';
+    for(let i=0;i<cols;i++){const y=ys[i]*fs;if(y>-fs){const ch=CH[(Math.random()*CH.length)|0],hd=Math.random()<.1;c.strokeStyle=hd?'rgba(230,234,255,.48)':'rgba(170,178,220,.2)';c.strokeText(ch,i*fs,y);c.fillStyle='#000';c.fillText(ch,i*fs,y);}ys[i]+=sp[i];if(y>h&&Math.random()>.97)ys[i]=Math.random()*-14;}}
+    requestAnimationFrame(t);})(0);
+})();
+}
+</script>
+</body>
+</html>

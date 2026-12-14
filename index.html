@@ -6,7 +6,20 @@
 <title>FAiL | Long as you’re you ###</title>
 <meta name="claude:search" content="A dark, edgy personal bio page. A click-here-to-enter splash shows a SWAG photo banner over falling black hacker code under a night sky with a moving moon and bats, a typed terminal intro, then the profile with black code rain behind it, dark smoke rising from the profile picture and black smoke pouring from the top of the screen. It has a glitching headline, a Discord row that copies the username and opens a server, other social links, a now-playing music button and a small view counter, like a guns.lol style bio page.">
 <meta name="theme-color" content="#08080c">
+<meta name="description" content="click here to enter">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="imsad.lol">
+<meta property="og:url" content="https://imsad.lol/">
 <meta property="og:title" content="FAiL | Long as you’re you ###">
+<meta property="og:description" content="click here to enter">
+<meta property="og:image" content="https://imsad.lol/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FAiL, Long as you’re you ###">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FAiL | Long as you’re you ###">
+<meta name="twitter:description" content="click here to enter">
+<meta name="twitter:image" content="https://imsad.lol/img/og.jpg">
 <link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=1">
@@ -21,6 +34,7 @@ html{background:#050508;overflow-x:hidden;overflow-x:clip}
 html.gated,html.gated body{overflow:hidden}
 body{margin:0;min-height:100vh;min-height:100svh;background:#050508;color:var(--fg);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
 a{color:inherit}
+a,button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,9 +45,14 @@ a{color:inherit}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%}
 /* moon: real near-side map, drifts across the sky in a slow arc (about 2.5 minutes a crossing) */
 .moon{position:fixed;z-index:0;pointer-events:none;top:0;left:0;width:clamp(64px,15vw,120px);aspect-ratio:1;animation:moonx 150s linear -38s infinite}
-.moon i{display:block;width:100%;height:100%;border-radius:50%;background:#d9d7d0 url(img/moon.jpg) center/cover;box-shadow:inset -5px -4px 12px rgba(0,0,0,.22),0 0 24px rgba(235,238,255,.34),0 0 80px rgba(190,200,255,.2),0 0 160px rgba(160,175,255,.12);animation:moony 75s ease-in-out -38s infinite alternate}
+.moon i{position:relative;overflow:hidden;transition:filter 1.2s ease,box-shadow 1.2s ease;display:block;width:100%;height:100%;border-radius:50%;background:#d9d7d0 url(img/moon.jpg) center/cover;box-shadow:inset -5px -4px 12px rgba(0,0,0,.22),0 0 24px rgba(235,238,255,.34),0 0 80px rgba(190,200,255,.2),0 0 160px rgba(160,175,255,.12);animation:moony 75s ease-in-out -38s infinite alternate}
 @keyframes moonx{from{transform:translateX(calc(100vw + 30px))}to{transform:translateX(calc(-100% - 30px))}}
 @keyframes moony{from{transform:translateY(17vh)}to{transform:translateY(5vh)}}
+.moon .ph{position:absolute;inset:0;width:100%;height:100%;display:block}
+.moon.blood i{filter:sepia(1) saturate(5) hue-rotate(-28deg) brightness(.85) contrast(1.1);box-shadow:inset -5px -4px 12px rgba(0,0,0,.3),0 0 30px rgba(255,40,40,.6),0 0 90px rgba(200,0,0,.4),0 0 170px rgba(160,0,0,.25)!important}
+/* lightning */
+#bolt{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;opacity:0}
+#flash{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(120% 70% at var(--fx,50%) 0%,rgba(205,215,255,.42),rgba(150,165,255,.12) 45%,transparent 75%)}
 @media (prefers-reduced-motion:reduce){.moon{transform:translate(calc(89vw - 100%),7vh)}}
 #smoke{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
 .vig{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(8,8,12,.75) 100%)}
@@ -44,8 +63,10 @@ a{color:inherit}
 @keyframes gr{0%{background-position:0 0}25%{background-position:-29px 19px}50%{background-position:19px -29px}75%{background-position:-19px -10px}100%{background-position:0 0}}
 </style>
 <div class="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
-<span class="moon" aria-hidden="true"><i></i></span>
+<span class="moon" aria-hidden="true"><i><svg class="ph" viewBox="-1 -1 2 2"><defs><filter id="mblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".035"/></filter></defs><path id="mph" filter="url(#mblur)" fill="rgba(3,5,14,.9)"/></svg></i></span>
 <canvas id="smoke" aria-hidden="true"></canvas>
+<canvas id="bolt" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
 <canvas id="mrain" aria-hidden="true"></canvas>
 <div class="vig" aria-hidden="true"></div>
 <canvas id="bats" aria-hidden="true"></canvas>
@@ -166,9 +187,28 @@ button.row.ok .act{background:var(--purple);color:#fff;box-shadow:0 0 22px rgba(
 .row.sg .ic svg{width:24px;height:24px}
 .row.pn{--c:230,0,35}
 .row.tw{--c:145,70,255}
+.row.pj{--c:220,224,240}
+.row.pj .ic{background:#e9eaf2;box-shadow:0 0 16px rgba(220,224,240,.4)}
+.row.pj .ic svg{fill:#0b0b0f}
+/* projects pop-up */
+.pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(3,3,6,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:popin .25s ease}
+.pop[hidden]{display:none}
+.popbox{width:min(400px,100%);padding:16px;border-radius:22px;border:1px solid var(--line);background:rgba(12,12,17,.94);box-shadow:0 30px 90px rgba(0,0,0,.75);text-align:left;animation:popup .3s cubic-bezier(.2,.8,.2,1)}
+.pophd{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 12px}
+.pophd b{font:700 19px/1 var(--sans);letter-spacing:-.3px}
+.popx{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);font:500 14px/1 var(--sans);cursor:pointer}
+.popx:hover,.popx:focus-visible{outline:none;border-color:#000;box-shadow:0 0 0 2px #000}
+.row.pg{--c:150,150,170;grid-template-columns:36px minmax(0,1fr) auto}
+.row .pgt{display:grid;gap:3px}
+.row .pgt b{font:600 16px/1.1 var(--sans)}
+.row .pgt small{font:400 11.5px/1.2 var(--mono);color:var(--muted)}
+.row.pg .ic{background:#000;box-shadow:0 0 14px rgba(255,255,255,.14)}
+.row .ic.gx{color:#fff;font:800 7.5px/1 var(--sans);letter-spacing:.02em}
+@keyframes popin{from{opacity:0}}
+@keyframes popup{from{opacity:0;transform:translateY(14px) scale(.96)}}
 @media (max-width:480px){main{padding-bottom:76px}.socials{gap:7px}.row{grid-template-columns:34px 56px minmax(0,1fr) auto;gap:10px;min-height:54px}.row .lab{font-size:11px}.row .ic{width:34px;height:34px}.row .hd,.copy{font-size:15px}.av{width:106px;height:106px;margin-bottom:16px}}
 .copy{display:flex;align-items:center;gap:0;min-height:40px;padding:0 8px;margin-left:-8px;border:0;border-radius:10px;background:none;color:var(--fg);font:500 16px/1 var(--sans);cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;transition:background .2s,color .2s}
-.copy:hover,.copy:focus-visible{outline:none;background:rgba(255,255,255,.08)}
+.copy:hover,.copy:focus-visible{outline:none;background:none}
 .row .cpi{width:14px;height:14px;flex:none;margin-left:8px;fill:none;stroke:rgba(236,236,255,.78);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .copy.ok{color:var(--plight)}
 .copy.ok .cpi,button.row.ok .cpi{stroke:var(--plight)}
@@ -222,9 +262,22 @@ button.row.ok .hd{color:var(--plight)}
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg></span>
         <span class="lab">github</span><span class="hd">twirlin</span><span class="act">open ↗</span>
       </a>
+      <button class="row pj" id="pj" type="button" aria-haspopup="dialog" aria-controls="proj">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2.2h7.5A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
+        <span class="lab">projects</span><span class="hd">my websites</span><span class="act">view</span>
+      </button>
     </nav>
   </article>
 </main>
+<div class="pop" id="proj" role="dialog" aria-modal="true" aria-labelledby="projt" hidden>
+  <div class="popbox">
+    <div class="pophd"><b id="projt">Projects</b><button class="popx" type="button" aria-label="Close">✕</button></div>
+    <a class="row pg" href="https://www.ghxstsecurity.com" target="_blank" rel="noopener">
+      <span class="ic gx" aria-hidden="true">GHXST</span>
+      <span class="hd pgt"><b>GHXST Security</b><small>ghxstsecurity.com</small></span><span class="act">open ↗</span>
+    </a>
+  </div>
+</div>
 
 <style>
 #snd{position:fixed;right:16px;bottom:14px;z-index:5;display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(10,10,15,.82);color:var(--muted);font:500 12px/1 var(--mono);cursor:pointer}
@@ -236,6 +289,7 @@ button.row.ok .hd{color:var(--plight)}
 .eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.55s}.eq i:nth-child(4){animation-delay:-.15s}
 @keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
 #snd.paused .eq i{animation-play-state:paused;transform:scaleY(.2);background:var(--muted)}
+.viz .eq i{animation:none;transition:transform .07s linear}
 </style>
 <button id="snd" type="button" hidden aria-label="Pause music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sndt">bestfriend became barbwire</span></button>
 <audio id="song" loop preload="none"></audio>
@@ -252,6 +306,7 @@ const DPR=Math.min(1.5,devicePixelRatio||1);
 /* settings */
 const SONG='bestfriend_became_barbwire.mp3',TITLE='bestfriend became barbwire';
 const DISCORD='juliawolf',SIGNAL='xxo.10';
+let actx=null,an=null,fd=null,beat=0;
 
 /* only react to real size changes: phones change height while scrolling as the browser bars move */
 let lastW=innerWidth;const onWidth=[];
@@ -269,14 +324,15 @@ function rain(cv,o){
   fit();onWidth.push(fit);
   function tick(t){
     if(!o.live())return;
-    if(t-last>o.ms){
+    const bo=o.react?beat:0;
+    if(t-last>o.ms*(1-bo*.4)){
       last=t;
       c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,'+o.fade+')';c.fillRect(0,0,w,h);
       c.globalCompositeOperation='source-over';c.font='600 '+o.fs+'px "JetBrains Mono",ui-monospace,monospace';c.textBaseline='top';c.lineWidth=o.lw||2;c.lineJoin='round';
       for(let i=0;i<cols;i++){
         const y=ys[i]*o.fs;
-        if(y>-o.fs){const ch=CH[(Math.random()*CH.length)|0],hd=Math.random()<.1;if(o.stroke){c.strokeStyle=hd?o.headStroke:o.stroke;c.strokeText(ch,i*o.fs,y);}c.fillStyle=hd?o.head:o.color;c.fillText(ch,i*o.fs,y);}
-        ys[i]+=sp[i];
+        if(y>-o.fs){const ch=CH[(Math.random()*CH.length)|0],hd=Math.random()<.1+bo*.2;if(o.stroke){c.strokeStyle=hd?o.headStroke:o.stroke;c.strokeText(ch,i*o.fs,y);}c.fillStyle=hd?o.head:o.color;c.fillText(ch,i*o.fs,y);}
+        ys[i]+=sp[i]*(1+bo*1.3);
         if(y>h&&Math.random()>.97)ys[i]=Math.random()*-14;
       }
     }
@@ -377,7 +433,19 @@ let userPaused=false;
 function setUI(){const on=!song.paused;snd.classList.toggle('paused',!on);sndt.textContent=on?TITLE:'paused';snd.setAttribute('aria-label',on?'Pause music':'Play music');}
 song.addEventListener('play',setUI);song.addEventListener('pause',setUI);
 function quiet(p){if(p&&p.catch)p.catch(()=>{});}
-function playAll(){quiet(song.play());quiet(amb.play());}
+function playAll(){if(actx&&actx.state!=='running')quiet(actx.resume());quiet(song.play());quiet(amb.play());}
+/* music visualiser: listen to the song (started from the enter tap, as phones require) */
+function setupViz(){
+  if(actx||reduce)return;
+  try{
+    if(navigator.audioSession)navigator.audioSession.type='playback';
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    actx=new AC();const src=actx.createMediaElementSource(song);
+    an=actx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.78;
+    src.connect(an);an.connect(actx.destination);fd=new Uint8Array(an.frequencyBinCount);
+    document.body.classList.add('viz');
+  }catch(e){actx=null;an=null;}
+}
 function pauseAll(){song.pause();amb.pause();}
 /* wind and bat sounds on the front screen too: straight away if the browser allows sound, otherwise from the first touch, click or key press */
 let ambOn=false;const AMB_EV=['pointerdown','touchend','keydown'];
@@ -391,7 +459,7 @@ enterBtn.addEventListener('click',()=>{
   setTimeout(()=>{document.documentElement.classList.remove('gated');scrollTo(0,0);gate.classList.add('out');document.body.classList.add('in');startMain();},reduce?0:400);
   setTimeout(()=>{gate.hidden=true;},1350);
   setTimeout(faces,1400);
-  try{song.src=blob||SONG;song.volume=.6;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();quiet(amb.play());}catch(e){}
+  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();quiet(amb.play());}catch(e){}
 });
 snd.addEventListener('click',()=>{if(song.paused){userPaused=false;playAll();}else{userPaused=true;pauseAll();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();return;}if(entered){if(!userPaused)playAll();}else if(ambOn)quiet(amb.play());});
@@ -484,6 +552,17 @@ function draw(g,p,a){g.globalAlpha=a;g.save();g.translate(p.x,p.y);g.rotate(p.r)
   }
   const FR=[1,.4,-.3,-1,-.3,.4].map(f=>{const c=document.createElement('canvas');c.width=Math.round(UW*K*DPR);c.height=Math.round(UH*K*DPR);const g=c.getContext('2d');g.setTransform(K*DPR,0,0,K*DPR,UW/2*K*DPR,UH*.55*K*DPR);shape(g,f);return c;});
   const bats=[];let last=performance.now(),next=last+500;
+  /* tap near bats and they scatter */
+  addEventListener('pointerdown',e=>{
+    if(e.clientY>bh+70)return;
+    for(const b of bats){const by=b.y+Math.sin(b.t)*b.amp,dx=b.x-e.clientX,dy=by-e.clientY,d=Math.hypot(dx,dy);
+      if(d<100){const k=1/(d||1);b.fx=dx*k*(280+Math.random()*160)+(Math.random()-.5)*60;b.fy=dy*k*160-170-Math.random()*80;b.ft=1.6;b.fr=Math.min(30,b.fr*2);}}
+  },{passive:true});
+  /* a swarm bursting out of the moon */
+  window.batSwarm=function(cx,cy){
+    for(let i=0;i<34;i++){const a=-Math.PI*(.05+Math.random()*.9),sp=150+Math.random()*230;
+      bats.push({sw:1,d:Math.cos(a)>0?1:-1,x:cx+(Math.random()-.5)*24,y:cy+(Math.random()-.5)*16,s:.2+Math.random()*.3,v:0,amp:2+Math.random()*5,t:Math.random()*6.28,fq:2+Math.random()*2,fl:Math.random()*6,fr:16+Math.random()*9,fx:Math.cos(a)*sp*1.7,fy:Math.sin(a)*sp*.55,ft:9});}
+  };
   function wave(now){
     const r=Math.random(),n=r<.28?1:r<.5?2:r<.68?3:r<.84?4:r<.94?6:8+(Math.random()*4|0);
     const dir=Math.random()<.5?1:-1,mixed=Math.random()<.18,y0=10+Math.random()*bh*.5,sp=55+Math.random()*75;
@@ -498,8 +577,11 @@ function draw(g,p,a){g.globalAlpha=a;g.save();g.translate(p.x,p.y);g.rotate(p.r)
     if(now>next)wave(now);
     bx.clearRect(0,0,bw,bh);
     for(let i=bats.length-1;i>=0;i--){
-      const b=bats[i];b.x+=b.v*dt;b.t+=b.fq*dt;b.fl+=b.fr*dt;
-      if((b.d>0&&b.x>bw+80)||(b.d<0&&b.x<-80)){bats.splice(i,1);continue;}
+      const b=bats[i];
+      if(b.ft>0){b.x+=b.fx*dt;b.y+=b.fy*dt;b.ft-=dt;b.fx*=1-.2*dt;b.fy+=(b.sw?14:55)*dt;}else b.x+=b.v*dt;
+      b.t+=b.fq*dt;b.fl+=b.fr*dt;
+      const gone=(b.ft>0||b.sw)?(b.x>bw+90||b.x<-90||b.y<-70||b.y>bh+90):((b.d>0&&b.x>bw+80)||(b.d<0&&b.x<-80));
+      if(gone){bats.splice(i,1);continue;}
       const img=FR[(b.fl|0)%FR.length],w=UW*K*b.s,h=UH*K*b.s;
       bx.drawImage(img,b.x-w/2,b.y+Math.sin(b.t)*b.amp-h*.55,w,h);
     }
@@ -551,8 +633,9 @@ requestAnimationFrame(frame);
 
 /* second screen: code rain over the whole background and thick dark smoke rising off the profile picture */
 function startMain(){
-  rain(document.getElementById('mrain'),{fs:14,ms:55,fade:.075,color:'rgba(0,0,0,.9)',head:'#000',stroke:'rgba(170,178,220,.2)',headStroke:'rgba(230,234,255,.48)',lw:2.2,live:()=>true});
+  rain(document.getElementById('mrain'),{fs:14,ms:55,fade:.075,color:'rgba(0,0,0,.9)',head:'#000',stroke:'rgba(170,178,220,.2)',headStroke:'rgba(230,234,255,.48)',lw:2.2,react:true,live:()=>true});
   const pc=document.getElementById('pfps'),px=pc.getContext('2d'),PS=360,CX=180,CY=209,R=56,pp=[];
+  const avImg=document.querySelector('.av img'),AR=(avImg.offsetWidth||110)/2,eqI=[...document.querySelectorAll('.eq i')],EQB=[3,10,22,44];
   let pl=performance.now(),acc=0;
   function pf(now){
     const dt=Math.min(.05,(now-pl)/1000);pl=now;acc=Math.min(3,acc+dt*26);
@@ -569,10 +652,78 @@ function startMain(){
       draw(px,q,Math.min(1,(1-q.life)*6)*Math.min(1,q.life*1.6)*q.a);
     }
     px.globalAlpha=1;
+    if(an){
+      an.getByteFrequencyData(fd);
+      let b=0;for(let i=1;i<7;i++)b+=fd[i];b/=6*255;beat+=(b-beat)*.35;
+      avImg.style.transform='scale('+(1+beat*.06).toFixed(3)+')';
+      for(let j=0;j<4;j++)eqI[j].style.transform='scaleY('+(.15+.85*fd[EQB[j]]/255).toFixed(3)+')';
+      const NB=56,r0=AR+8;px.lineCap='round';px.lineWidth=2.2;
+      for(let i=0;i<NB;i++){
+        const m=i<NB/2?i:NB-1-i,bin=2+Math.floor(Math.pow(m/(NB/2),1.6)*60),v=fd[bin]/255,len=2+v*v*30,a=-Math.PI/2+(i+.5)/NB*6.2832,ca=Math.cos(a),sa=Math.sin(a);
+        px.strokeStyle='rgba(240,240,250,'+(.16+v*.62).toFixed(3)+')';
+        px.beginPath();px.moveTo(CX+ca*r0,CY+sa*r0);px.lineTo(CX+ca*(r0+len),CY+sa*(r0+len));px.stroke();
+      }
+    }
     if(!reduce)requestAnimationFrame(pf);
   }
   requestAnimationFrame(pf);
 }
+
+/* real moon phase for today (from a known new moon and the length of a lunar month) */
+(function(){
+  const SYN=29.530588853,ref=Date.UTC(2000,0,6,18,14)/864e5,days=Date.now()/864e5-ref,p=((days%SYN)+SYN)%SYN/SYN;
+  const k=Math.cos(2*Math.PI*p),rx=Math.abs(k).toFixed(4),lit=(1-k)/2;
+  const d=p<.5?'M0,-1A1,1 0 0 0 0,1A'+rx+',1 0 0 '+(k>0?0:1)+' 0,-1Z':'M0,-1A1,1 0 0 1 0,1A'+rx+',1 0 0 '+(k<0?0:1)+' 0,-1Z';
+  document.getElementById('mph').setAttribute('d',d);
+  const g=.25+.75*lit;
+  document.querySelector('.moon i').style.boxShadow='inset -5px -4px 12px rgba(0,0,0,.22),0 0 24px rgba(235,238,255,'+(.34*g).toFixed(3)+'),0 0 80px rgba(190,200,255,'+(.2*g).toFixed(3)+'),0 0 160px rgba(160,175,255,'+(.12*g).toFixed(3)+')';
+})();
+
+/* lightning now and then: a flash across the sky, sometimes a bolt, and a far-off rumble once the sound is on */
+const flashEl=document.getElementById('flash'),boltCv=document.getElementById('bolt'),bctx=boltCv.getContext('2d');
+let noiseBuf=null;
+function thunder(){
+  if(!actx||actx.state!=='running')return;
+  if(!noiseBuf){const n=actx.sampleRate*3;noiseBuf=actx.createBuffer(1,n,actx.sampleRate);const d=noiseBuf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5;}}
+  const src=actx.createBufferSource(),lp=actx.createBiquadFilter(),g=actx.createGain(),t=actx.currentTime;
+  src.buffer=noiseBuf;lp.type='lowpass';lp.frequency.value=140+Math.random()*120;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+2.9);
+  src.connect(lp);lp.connect(g);g.connect(actx.destination);src.start(t);src.stop(t+3);
+}
+function boltLine(x0,y0,len,spread,dir){const pts=[[x0,y0]];let x=x0,y=y0;while(y<y0+len){y+=7+Math.random()*15;x+=(dir?dir*(3+Math.random()*9):0)+(Math.random()-.5)*spread;pts.push([x,y]);}return pts;}
+function strike(big){
+  if(reduce||document.hidden)return;
+  const W2=boltCv.clientWidth,H2=boltCv.clientHeight,fx=10+Math.random()*80;
+  flashEl.style.setProperty('--fx',fx+'%');
+  flashEl.animate([{opacity:0},{opacity:big?1:.7,offset:.08},{opacity:.1,offset:.2},{opacity:big?.85:.5,offset:.3},{opacity:0}],{duration:big?950:700,easing:'ease-out'});
+  if(big||Math.random()<.55){
+    boltCv.width=Math.round(W2*DPR);boltCv.height=Math.round(H2*DPR);bctx.setTransform(DPR,0,0,DPR,0,0);
+    const len=H2*(.26+Math.random()*.2),main=boltLine(W2*fx/100,-10,len,26,0);
+    const line=(pts,w,a)=>{bctx.beginPath();pts.forEach((q,i)=>i?bctx.lineTo(q[0],q[1]):bctx.moveTo(q[0],q[1]));bctx.strokeStyle='rgba(228,234,255,'+a+')';bctx.lineWidth=w;bctx.lineJoin='round';bctx.shadowColor='rgba(170,190,255,.9)';bctx.shadowBlur=14;bctx.stroke();};
+    line(main,2.2,.95);
+    for(let i=0;i<2;i++){const st=main[3+((Math.random()*Math.max(1,main.length-5))|0)];if(st)line(boltLine(st[0],st[1],len*(.15+Math.random()*.2),10,Math.random()<.5?-1:1),1.1,.55);}
+    boltCv.animate([{opacity:1},{opacity:.15,offset:.25},{opacity:.9,offset:.4},{opacity:0}],{duration:520,fill:'forwards'});
+  }
+  if(actx&&!userPaused)setTimeout(thunder,700+Math.random()*1500);
+}
+if(!reduce){const nextStrike=()=>setTimeout(()=>{strike(false);nextStrike();},38000+Math.random()*45000);setTimeout(()=>{strike(false);nextStrike();},15000+Math.random()*12000);}
+
+/* easter egg: tap the moon 3 times for a blood moon, lightning and a swarm of bats */
+const moonEl=document.querySelector('.moon');let mTaps=[],bloodT=0;
+addEventListener('pointerdown',e=>{
+  if(e.target.closest&&e.target.closest('a,button,.pop'))return;
+  const r=moonEl.firstElementChild.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  if(!r.width||Math.hypot(e.clientX-cx,e.clientY-cy)>r.width*.65)return;
+  const now=performance.now();mTaps=mTaps.filter(t=>now-t<1700);mTaps.push(now);
+  if(mTaps.length>=3){mTaps=[];moonEl.classList.add('blood');clearTimeout(bloodT);bloodT=setTimeout(()=>moonEl.classList.remove('blood'),7500);strike(true);if(window.batSwarm)window.batSwarm(cx,cy);}
+},{passive:true});
+
+/* projects pop-up */
+const pop=document.getElementById('proj'),pjBtn=document.getElementById('pj');
+function closePop(){pop.hidden=true;pjBtn.focus({preventScroll:true});}
+pjBtn.addEventListener('click',()=>{pop.hidden=false;pop.querySelector('.popx').focus({preventScroll:true});});
+pop.addEventListener('click',e=>{if(e.target===pop||e.target.closest('.popx'))closePop();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePop();});
 
 /* real view counter: counts each browser once, starts at 0 */
 const vc=document.getElementById('vc');
