@@ -81,17 +81,24 @@ a{color:inherit}
 .term .pct{color:var(--fg)}
 .term .hex{white-space:pre;overflow:hidden;color:#5d5d6e}
 .term .hex b{font-weight:600;color:#e8e8f0}
-/* heart emoji: beats, cracks, then explodes */
-.term .hrt{display:inline-block;margin-left:7px;font-size:13px;line-height:1;vertical-align:-1px;transform-origin:50% 60%;animation:hbeat .62s ease-in-out 2}
+/* anatomical heart: beats, splits along a jagged crack, then bursts */
+.term .hrt{position:relative;display:inline-block;width:1.15em;height:1em;margin-left:7px;font-size:14px;line-height:1;vertical-align:-2px;text-align:center;transform-origin:50% 60%;animation:hbeat .62s ease-in-out 2}
+.term .hrt b{position:absolute;left:0;top:0;width:100%;text-align:center;font-weight:400}
+.term .hrt .hl{clip-path:polygon(0 0,52% 0,44% 30%,56% 52%,46% 74%,52% 100%,0 100%);animation:spL .4s cubic-bezier(.3,.7,.3,1) forwards}
+.term .hrt .hr{clip-path:polygon(52% 0,100% 0,100% 100%,52% 100%,46% 74%,56% 52%,44% 30%);animation:spR .4s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes spL{to{transform:translate(-3px,1px) rotate(-16deg)}}
+@keyframes spR{to{transform:translate(3px,1px) rotate(16deg)}}
 @keyframes hbeat{0%,100%{transform:scale(1)}20%{transform:scale(1.32)}40%{transform:scale(.94)}60%{transform:scale(1.16)}}
-.term .hrt.crack{animation:crack .45s linear 1}
+.term .hrt.crack{animation:crack .45s linear 1;filter:drop-shadow(0 0 4px rgba(200,0,30,.85))}
 @keyframes crack{0%,100%{transform:none}20%{transform:translate(-1.5px,0) rotate(-9deg)}40%{transform:translate(1.5px,0) rotate(9deg)}60%{transform:translate(-1px,0) rotate(-6deg) scale(1.12)}80%{transform:translate(1px,0) rotate(5deg) scale(1.25)}}
 .term .hrt.gone{animation:hpop .14s ease-out forwards}
 @keyframes hpop{to{transform:scale(1.8);opacity:0}}
 .boom{position:fixed;z-index:40;width:0;height:0;pointer-events:none}
 .boom i{position:absolute;left:0;top:0;display:block;font-style:normal;line-height:1}
-.boom .sh{border-radius:1px;box-shadow:0 0 6px rgba(255,30,60,.55)}
-.boom .ring{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,40,70,.85);box-shadow:0 0 12px rgba(255,40,70,.6)}
+.boom .sh{border-radius:1px;box-shadow:0 0 6px rgba(200,0,30,.5)}
+.boom .dr{border-radius:50%;box-shadow:0 0 5px rgba(180,0,25,.6)}
+.boom .ring{width:18px;height:18px;border-radius:50%;border:2px solid rgba(200,10,35,.85);box-shadow:0 0 12px rgba(200,10,35,.6)}
+.boom .mist{width:44px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(190,0,25,.55),transparent)}
 #gate{gap:20px}
 .banner{width:min(500px,84vw)}
 .banner .track{position:absolute;z-index:3;left:0;right:0;top:-25%;height:16%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.42) 45%,rgba(255,255,255,.07) 55%,transparent);pointer-events:none;animation:track 6s linear infinite}
@@ -276,11 +283,11 @@ const term=document.getElementById('term').children;
 let pct=0,loaded=false,failed=false;
 function typeLine(el,text,cb){if(reduce){el.textContent=text;cb&&cb();return;}let i=0;const iv=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(iv);cb&&cb();}},30);}
 
-/* heart emoji: beats twice, cracks, then explodes into pieces and is gone */
+/* anatomical heart: beats twice, splits open, then bursts into blood-red pieces and is gone */
 function heart(line){
-  const h=document.createElement('span');h.className='hrt';h.textContent='❤️';line.appendChild(h);
+  const h=document.createElement('span');h.className='hrt';h.textContent='🫀';line.appendChild(h);
   if(reduce)return;
-  setTimeout(()=>{h.textContent='💔';h.classList.add('crack');},1300);
+  setTimeout(()=>{h.classList.add('crack');h.innerHTML='<b class="hl">🫀</b><b class="hr">🫀</b>';},1300);
   setTimeout(()=>boom(h),1760);
 }
 function boom(h){
@@ -289,11 +296,12 @@ function boom(h){
   document.body.appendChild(box);h.classList.add('gone');
   const ring=document.createElement('i');ring.className='ring';box.appendChild(ring);
   ring.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:.9},{transform:'translate(-50%,-50%) scale(3.4)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
-  const COL=['#ff1a3c','#e00028','#ff4d6d','#b3001b','#ff7a90'];
-  for(let i=0;i<26;i++){
-    const p=document.createElement('i');
-    if(i<7){p.textContent='❤️';p.style.fontSize=(5+Math.random()*5)+'px';}
-    else{p.className='sh';p.style.width=(2+Math.random()*4)+'px';p.style.height=(2+Math.random()*5)+'px';p.style.background=COL[(Math.random()*COL.length)|0];}
+  const mist=document.createElement('i');mist.className='mist';box.appendChild(mist);
+  mist.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:'translate(-50%,-50%) scale(2.6)',opacity:0}],{duration:620,easing:'ease-out',fill:'forwards'});
+  const COL=['#c0001a','#8a0012','#e3162f','#5c000c','#ff3347'];
+  for(let i=0;i<28;i++){
+    const p=document.createElement('i'),drop=i%5<2,sz=2+Math.random()*4;
+    p.className=drop?'dr':'sh';p.style.width=sz+'px';p.style.height=(drop?sz:2+Math.random()*5)+'px';p.style.background=COL[(Math.random()*COL.length)|0];
     box.appendChild(p);
     const a=Math.random()*6.283,d=26+Math.random()*60,dx=Math.cos(a)*d,dy=Math.sin(a)*d*.8-12,rot=(Math.random()-.5)*720;
     p.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},{transform:'translate(-50%,-50%) translate('+dx*.75+'px,'+dy*.75+'px) rotate('+rot*.6+'deg)',opacity:1,offset:.45},{transform:'translate(-50%,-50%) translate('+dx+'px,'+(dy+32)+'px) rotate('+rot+'deg) scale(.4)',opacity:0}],{duration:750+Math.random()*550,easing:'cubic-bezier(.12,.75,.35,1)',fill:'forwards'});
