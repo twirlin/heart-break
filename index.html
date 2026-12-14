@@ -188,24 +188,47 @@ button.row.ok .act{background:var(--purple);color:#fff;box-shadow:0 0 22px rgba(
 .row.pn{--c:230,0,35}
 .row.tw{--c:145,70,255}
 .row.pj{--c:220,224,240}
-.row.pj .ic{background:#e9eaf2;box-shadow:0 0 16px rgba(220,224,240,.4)}
-.row.pj .ic svg{fill:#0b0b0f}
-/* projects pop-up */
-.pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(3,3,6,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:popin .25s ease}
+.row.pj .ic{background:#000;overflow:hidden;box-shadow:0 0 16px rgba(220,224,240,.3)}
+.row.pj .ic img{display:block;width:100%;height:100%;object-fit:cover}
+/* projects pop-up: moonlight edge circling the box, code rain inside, glitch title, typed status, rows sliding in */
+@property --pa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 45%,rgba(5,5,10,.5),rgba(2,2,4,.88));-webkit-backdrop-filter:blur(8px) saturate(.8);backdrop-filter:blur(8px) saturate(.8)}
 .pop[hidden]{display:none}
-.popbox{width:min(400px,100%);padding:16px;border-radius:22px;border:1px solid var(--line);background:rgba(12,12,17,.94);box-shadow:0 30px 90px rgba(0,0,0,.75);text-align:left;animation:popup .3s cubic-bezier(.2,.8,.2,1)}
-.pophd{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 12px}
-.pophd b{font:700 19px/1 var(--sans);letter-spacing:-.3px}
-.popx{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);font:500 14px/1 var(--sans);cursor:pointer}
-.popx:hover,.popx:focus-visible{outline:none;border-color:#000;box-shadow:0 0 0 2px #000}
+.pop.in{animation:popin .3s ease both}
+.pop.out{animation:popout .23s ease both}
+.popbox{position:relative;isolation:isolate;overflow:hidden;width:min(400px,100%);padding:18px 16px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(160deg,rgba(22,22,30,.95),rgba(7,7,11,.97));box-shadow:0 0 0 1px #000,0 30px 90px rgba(0,0,0,.8),0 0 70px rgba(190,200,255,.08);text-align:left}
+.pop.in .popbox{animation:boxin .6s cubic-bezier(.2,.8,.2,1) both}
+.pop.out .popbox{animation:boxout .22s ease both}
+.popbox::before{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;padding:1px;background:conic-gradient(from var(--pa),transparent 0 60%,rgba(255,255,255,.08) 72%,rgba(235,238,255,.85) 86%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:pspin 4.5s linear infinite}
+.popbox::after{content:"";position:absolute;left:0;right:0;top:-30%;height:26%;z-index:1;background:linear-gradient(180deg,transparent,rgba(255,255,255,.05),transparent);pointer-events:none;animation:psweep 4s linear infinite}
+.poprain{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.pophd,.popbox .row{position:relative;z-index:3}
+.pophd{display:flex;align-items:flex-start;justify-content:space-between;margin:2px 4px 14px}
+.pophd b{position:relative;display:inline-block;font:700 22px/1 var(--sans);letter-spacing:-.4px}
+.pophd b::before,.pophd b::after{content:attr(data-t);position:absolute;inset:0;opacity:0;pointer-events:none}
+.pophd b::before{color:#8b5cf6;animation:gl 4s infinite}
+.pophd b::after{color:#fff;animation:gl 4s .07s infinite}
+.popsub{display:block;margin-top:8px;min-height:1em;font:400 11.5px/1 var(--mono);color:var(--muted)}
+.popsub::after{content:"";display:inline-block;width:6px;height:11px;margin-left:3px;vertical-align:-1px;background:var(--muted);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.popx{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);font:500 14px/1 var(--sans);cursor:pointer;transition:transform .3s,border-color .2s,box-shadow .2s}
+.popx:hover,.popx:focus-visible{outline:none;transform:rotate(90deg);border-color:#000;box-shadow:0 0 0 2px #000}
+.popbox .row{opacity:0;transform:translateY(12px)}
+.pop.in .popbox .row{animation:rowin .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.28s + var(--i,0)*.08s)}
 .row.pg{--c:150,150,170;grid-template-columns:36px minmax(0,1fr) auto}
 .row .pgt{display:grid;gap:3px}
 .row .pgt b{font:600 16px/1.1 var(--sans)}
 .row .pgt small{font:400 11.5px/1.2 var(--mono);color:var(--muted)}
 .row.pg .ic{background:#000;box-shadow:0 0 14px rgba(255,255,255,.14)}
 .row .ic.gx{color:#fff;font:800 7.5px/1 var(--sans);letter-spacing:.02em}
+@keyframes pspin{to{--pa:360deg}}
+@keyframes psweep{0%{top:-30%}60%,100%{top:110%}}
 @keyframes popin{from{opacity:0}}
-@keyframes popup{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes popout{to{opacity:0}}
+@keyframes boxin{0%{opacity:0;transform:translateY(18px) scale(.94);filter:blur(6px)}55%{filter:blur(0)}72%{transform:translateY(-2px) scale(1.01)}100%{opacity:1;transform:none}}
+@keyframes boxout{to{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes rowin{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.popbox .row{opacity:1;transform:none}}
 @media (max-width:480px){main{padding-bottom:76px}.socials{gap:7px}.row{grid-template-columns:34px 56px minmax(0,1fr) auto;gap:10px;min-height:54px}.row .lab{font-size:11px}.row .ic{width:34px;height:34px}.row .hd,.copy{font-size:15px}.av{width:106px;height:106px;margin-bottom:16px}}
 .copy{display:flex;align-items:center;gap:0;min-height:40px;padding:0 8px;margin-left:-8px;border:0;border-radius:10px;background:none;color:var(--fg);font:500 16px/1 var(--sans);cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;transition:background .2s,color .2s}
 .copy:hover,.copy:focus-visible{outline:none;background:none}
@@ -263,15 +286,16 @@ button.row.ok .hd{color:var(--plight)}
         <span class="lab">github</span><span class="hd">twirlin</span><span class="act">open ↗</span>
       </a>
       <button class="row pj" id="pj" type="button" aria-haspopup="dialog" aria-controls="proj">
-        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2.2h7.5A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span>
-        <span class="lab">projects</span><span class="hd">my websites</span><span class="act">view</span>
+        <span class="ic"><img src="img/avatar.jpg" alt="" width="72" height="72"></span>
+        <span class="lab">x_X</span><span class="hd">projects</span><span class="act">view</span>
       </button>
     </nav>
   </article>
 </main>
 <div class="pop" id="proj" role="dialog" aria-modal="true" aria-labelledby="projt" hidden>
   <div class="popbox">
-    <div class="pophd"><b id="projt">Projects</b><button class="popx" type="button" aria-label="Close">✕</button></div>
+    <canvas class="poprain" aria-hidden="true"></canvas>
+    <div class="pophd"><div><b id="projt" data-t="Projects">Projects</b><span class="popsub" id="popsub" aria-hidden="true"></span></div><button class="popx" type="button" aria-label="Close">✕</button></div>
     <a class="row pg" href="https://www.ghxstsecurity.com" target="_blank" rel="noopener">
       <span class="ic gx" aria-hidden="true">GHXST</span>
       <span class="hd pgt"><b>GHXST Security</b><small>ghxstsecurity.com</small></span><span class="act">open ↗</span>
@@ -655,14 +679,7 @@ function startMain(){
     if(an){
       an.getByteFrequencyData(fd);
       let b=0;for(let i=1;i<7;i++)b+=fd[i];b/=6*255;beat+=(b-beat)*.35;
-      avImg.style.transform='scale('+(1+beat*.06).toFixed(3)+')';
       for(let j=0;j<4;j++)eqI[j].style.transform='scaleY('+(.15+.85*fd[EQB[j]]/255).toFixed(3)+')';
-      const NB=56,r0=AR+8;px.lineCap='round';px.lineWidth=2.2;
-      for(let i=0;i<NB;i++){
-        const m=i<NB/2?i:NB-1-i,bin=2+Math.floor(Math.pow(m/(NB/2),1.6)*60),v=fd[bin]/255,len=2+v*v*30,a=-Math.PI/2+(i+.5)/NB*6.2832,ca=Math.cos(a),sa=Math.sin(a);
-        px.strokeStyle='rgba(240,240,250,'+(.16+v*.62).toFixed(3)+')';
-        px.beginPath();px.moveTo(CX+ca*r0,CY+sa*r0);px.lineTo(CX+ca*(r0+len),CY+sa*(r0+len));px.stroke();
-      }
     }
     if(!reduce)requestAnimationFrame(pf);
   }
@@ -720,20 +737,28 @@ addEventListener('pointerdown',e=>{
 
 /* projects pop-up */
 const pop=document.getElementById('proj'),pjBtn=document.getElementById('pj');
-function closePop(){pop.hidden=true;pjBtn.focus({preventScroll:true});}
-pjBtn.addEventListener('click',()=>{pop.hidden=false;pop.querySelector('.popx').focus({preventScroll:true});});
+let popT=0;
+function openPop(){
+  clearTimeout(popT);pop.classList.remove('out');pop.hidden=false;void pop.offsetWidth;pop.classList.add('in');
+  const rows=pop.querySelectorAll('.popbox .row'),n=rows.length,sub=document.getElementById('popsub');
+  rows.forEach((r,i)=>r.style.setProperty('--i',i));sub.textContent='';
+  setTimeout(()=>{if(!pop.hidden)typeLine(sub,'> '+n+' site'+(n>1?'s':'')+' online');},300);
+  setTimeout(()=>{if(!pop.hidden)rain(pop.querySelector('.poprain'),{fs:12,ms:60,fade:.08,color:'rgba(0,0,0,.9)',head:'#000',stroke:'rgba(170,178,220,.16)',headStroke:'rgba(230,234,255,.42)',lw:2,live:()=>!pop.hidden});},420);
+  pop.querySelector('.popx').focus({preventScroll:true});
+}
+function closePop(){pop.classList.remove('in');pop.classList.add('out');clearTimeout(popT);popT=setTimeout(()=>{pop.hidden=true;pop.classList.remove('out');},230);pjBtn.focus({preventScroll:true});}
+pjBtn.addEventListener('click',openPop);
 pop.addEventListener('click',e=>{if(e.target===pop||e.target.closest('.popx'))closePop();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePop();});
 
-/* real view counter: counts each browser once, starts at 0 */
-const vc=document.getElementById('vc');
-const KEY='twirlin-heartbreak-views-8k2q',API='https://countapi.mileshilliard.com/api/v1/';
-let seen=false;try{seen=localStorage.getItem('hb_seen')==='1';}catch(e){}
-fetch(API+(seen?'get/':'hit/')+KEY)
+/* real view counter: counts each browser once, starts at 0 (Abacus counting API, which lets the page read the number back) */
+const vc=document.getElementById('vc'),CAPI='https://abacus.jasoncameron.dev/',CKEY='imsad.lol/views';
+let seen=false;try{seen=localStorage.getItem('hb_seen2')==='1';}catch(e){}
+fetch(CAPI+(seen?'get/':'hit/')+CKEY)
   .then(r=>r.json())
   .then(j=>{const n=parseInt(j&&j.value,10);
-    if(Number.isFinite(n)){vc.textContent=n.toLocaleString('en-GB');if(!seen){try{localStorage.setItem('hb_seen','1');}catch(e){}}}
-    else if(j&&j.error==='Key not found'){vc.textContent='0';}})
+    if(Number.isFinite(n)&&n>=0){vc.textContent=n.toLocaleString('en-GB');if(!seen){try{localStorage.setItem('hb_seen2','1');}catch(e){}}}
+    else vc.textContent='0';})
   .catch(()=>{});
 }
 </script>
