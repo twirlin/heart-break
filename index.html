@@ -64,7 +64,8 @@ main{position:relative;z-index:2;min-height:100vh;min-height:100svh;display:grid
 .card>.crain{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:1;transform:none;transition:none;pointer-events:none}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .pill{display:inline-flex;align-items:center;gap:7px;font:500 12px/1 var(--mono);color:var(--muted);padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(10,10,15,.82)}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--plight);box-shadow:0 0 10px var(--purple);animation:pulse 2.2s ease-in-out infinite;transition:background .4s,box-shadow .4s}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2.2s ease-in-out infinite;transition:background .4s,box-shadow .4s}
+.pill.on{color:var(--green)}
 .pill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .av{position:relative;width:118px;height:118px;margin:6px auto 20px}
 .av canvas{position:absolute;left:50%;top:50%;width:320px;height:320px;transform:translate(-50%,-56%);pointer-events:none;z-index:0}
@@ -76,9 +77,8 @@ h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;opacity:0;po
 h1::before{color:var(--purple);animation:gl 5.5s infinite}
 h1::after{color:var(--green);animation:gl 5.5s .07s infinite}
 @keyframes gl{0%,90%,100%{opacity:0;transform:none}91%{opacity:.85;transform:translate(-3px,1px);clip-path:inset(12% 0 55% 0)}93%{opacity:.85;transform:translate(3px,-1px);clip-path:inset(58% 0 8% 0)}95%{opacity:0}}
-.bio{margin:0 0 20px;min-height:1.6em;font:400 14px/1.6 var(--mono);color:var(--muted);text-shadow:0 0 6px var(--ink),0 0 10px var(--ink)}
-.cur{display:inline-block;width:8px;height:1.05em;margin-left:3px;vertical-align:-3px;background:var(--green);animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
+.bio{margin:0 0 18px;min-height:1.45em;font:600 22px/1.45 var(--mono);letter-spacing:.06em;color:var(--fg);white-space:pre;text-shadow:0 0 6px var(--ink),0 0 18px rgba(139,92,246,.45)}
+.bio .s{color:var(--green);text-shadow:0 0 10px rgba(74,222,128,.7)}
 .socials{display:grid;gap:8px;text-align:left}
 .row{display:grid;grid-template-columns:36px 62px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 12px 10px 10px;border-radius:16px;border:1px solid var(--line);background:rgba(10,10,15,.86);color:var(--fg);font:inherit;text-align:left;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
 a.row{cursor:pointer}
@@ -86,7 +86,8 @@ a.row{cursor:pointer}
 .row svg{width:18px;height:18px;fill:var(--plight);transition:fill .25s}
 .row .lab{font:500 12px/1 var(--mono);color:var(--muted)}
 .row .hd{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .act{font:500 11px/1 var(--mono);color:var(--muted);transition:color .25s}
+.row .act{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border-radius:999px;background:var(--blurple);color:#fff;font:600 11px/1 var(--mono);white-space:nowrap;box-shadow:0 0 18px rgba(88,101,242,.5);transition:transform .2s,box-shadow .2s}
+a.row:hover .act,a.row:focus-visible .act{transform:translateY(-1px);box-shadow:0 0 28px rgba(88,101,242,.8)}
 a.row:hover,a.row:focus-visible{outline:none;transform:translateY(-2px);border-color:var(--green);box-shadow:0 0 0 3px rgba(74,222,128,.1),0 0 26px rgba(74,222,128,.22)}
 a.row:hover .ic,a.row:focus-visible .ic{background:rgba(74,222,128,.14)}
 a.row:hover svg,a.row:focus-visible svg{fill:var(--glight)}
@@ -109,12 +110,12 @@ a.row:hover .ic.og,a.row:focus-visible .ic.og{color:var(--glight)}
   <article class="card" id="card">
     <canvas class="crain" id="crain" aria-hidden="true"></canvas>
     <div class="top" style="--d:0">
-      <span class="pill" id="status"><span class="dot" id="sdot"></span><span id="stxt">heart-break</span></span>
+      <span class="pill on"><span class="dot"></span>online</span>
       <span class="pill" title="Views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="vc" aria-label="views">—</span></span>
     </div>
     <div class="av" style="--d:1"><canvas id="pfps" width="320" height="320" aria-hidden="true"></canvas><img src="img/avatar.jpg" alt="Profile picture" width="480" height="480"></div>
     <h1 style="--d:2" data-t="Long as you’re you ###">Long as you’re you <em>###</em></h1>
-    <p class="bio" style="--d:3"><span id="bio"></span><span class="cur"></span></p>
+    <p class="bio" style="--d:3" aria-hidden="true"><span id="bio">x_X</span></p>
     <nav class="socials" style="--d:4" aria-label="Socials">
       <div class="row dc">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1-2-1 .5-.4a14.2 14.2 0 0 0 12.2 0l.5.4-2 1 1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.7zM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg></span>
@@ -159,7 +160,6 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* settings */
 const SONG='bestfriend_became_barbwire.mp3',TITLE='bestfriend became barbwire';
 const DISCORD='juliawolf';
-const DISCORD_ID=''; /* your Discord user ID goes here for the live online status (you also need to be in the Lanyard server) */
 
 /* hacker code rain, used on the front screen and inside the card */
 const CH='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF';
@@ -224,7 +224,7 @@ gate.addEventListener('click',()=>{
   if(entered)return;entered=true;
   gate.classList.add('out');document.body.classList.add('in');
   setTimeout(()=>{gate.hidden=true;},950);
-  setTimeout(type,1100);
+  setTimeout(faces,1000);
   startCard();
   try{song.src=blob||SONG;song.volume=.6;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();}catch(e){}
 });
@@ -232,14 +232,22 @@ snd.addEventListener('click',()=>{if(song.paused){userPaused=false;tryPlay();}el
 document.addEventListener('visibilitychange',()=>{if(!entered)return;if(document.hidden)song.pause();else if(!userPaused)tryPlay();});
 addEventListener('pagehide',()=>{song.pause();});
 
-/* typing bio */
-const LINES=['not here.','dont look for me.','build. break. repeat.'];
+/* faces that scramble into each other under the headline */
+const FACES=['x_X','c_c','y_o','-_-','._.','o_O','v_v','z_z','~_~','?_?','#_#','%_%','\\x_x/','|o_o|',':/','x.x','-.-','!_!','&_&','o.o','\\o/','/x_x\\','.-.','y_y','c:','|:','x_x','-_-zz'];
+const GL='?!&%#~._-\\/|:xvzy';
 const bio=document.getElementById('bio');
-let li=0;
-function type(){
-  const t=LINES[li%LINES.length];let i=0;
-  const add=setInterval(()=>{bio.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(add);setTimeout(del,2400);}},65);
-  function del(){const d=setInterval(()=>{bio.textContent=t.slice(0,--i);if(i<=0){clearInterval(d);li++;setTimeout(type,450);}},32);}
+const esc=c=>c==='&'?'&amp;':c==='<'?'&lt;':c;
+let fi=0;
+function faces(){
+  if(reduce){bio.textContent=FACES[0];return;}
+  let n;do{n=(Math.random()*FACES.length)|0;}while(n===fi);fi=n;
+  const t=FACES[n],steps=12;let k=0;
+  const iv=setInterval(()=>{
+    k++;let out='';
+    for(let i=0;i<t.length;i++)out+=i<k/steps*t.length?esc(t[i]):'<span class="s">'+esc(GL[(Math.random()*GL.length)|0])+'</span>';
+    bio.innerHTML=out;
+    if(k>=steps){clearInterval(iv);bio.textContent=t;setTimeout(faces,1200+Math.random()*800);}
+  },35);
 }
 
 /* discord: tap the name to copy */
@@ -247,18 +255,6 @@ const dc=document.getElementById('dc'),dcn=document.getElementById('dcn'),dci=do
 function copied(){dc.classList.add('ok');dcn.textContent='copied';dci.innerHTML='<path d="M5 12l5 5L20 7"/>';setTimeout(()=>{dc.classList.remove('ok');dcn.textContent=DISCORD;dci.innerHTML=ICO;},1500);}
 function fallbackCopy(){const t=document.createElement('textarea');t.value=DISCORD;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');copied();}catch(e){}t.remove();}
 dc.addEventListener('click',()=>{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(DISCORD).then(copied,fallbackCopy);}else fallbackCopy();});
-
-/* live discord status through Lanyard, once DISCORD_ID is filled in */
-const sdot=document.getElementById('sdot'),stxt=document.getElementById('stxt');
-const ST={online:['online','#4ade80'],idle:['idle','#fbbf24'],dnd:['do not disturb','#f87171'],offline:['offline','#6b6b80']};
-function pollStatus(){
-  fetch('https://api.lanyard.rest/v1/users/'+DISCORD_ID).then(r=>r.json()).then(j=>{
-    if(!j||!j.success||!j.data)return;
-    const s=ST[j.data.discord_status]||ST.offline;
-    stxt.textContent=s[0];sdot.style.background=s[1];sdot.style.boxShadow='0 0 10px '+s[1];
-  }).catch(()=>{});
-}
-if(/^\d{15,21}$/.test(DISCORD_ID)){pollStatus();setInterval(pollStatus,30000);}
 
 /* card tilt on desktop */
 const card=document.getElementById('card');
