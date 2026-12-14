@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FAiL | Long as you’re you ###</title>
-<meta name="claude:search" content="A dark, edgy personal bio page. A click-here-to-enter splash shows a SWAG photo banner over falling green hacker code with a typed terminal intro, then a glass profile card with code rain inside it, purple smoke rising from the profile picture and green smoke pouring from the top of the screen. It has a glitching headline, a Discord row that copies the username and opens a server, other social links, a now-playing music button and a small view counter, like a guns.lol style bio page.">
+<meta name="claude:search" content="A dark, edgy personal bio page. A click-here-to-enter splash shows a SWAG photo banner over falling black hacker code under a night sky with a moving moon and bats, a typed terminal intro, then the profile with black code rain behind it, dark smoke rising from the profile picture and black smoke pouring from the top of the screen. It has a glitching headline, a Discord row that copies the username and opens a server, other social links, a now-playing music button and a small view counter, like a guns.lol style bio page.">
 <meta name="theme-color" content="#08080c">
 <meta property="og:title" content="FAiL | Long as you’re you ###">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%2308080c' stroke='%234ade80' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%238b5cf6'/%3E%3C/svg%3E">
@@ -25,7 +25,12 @@ a{color:inherit}
 <style>
 .sky{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:linear-gradient(180deg,#141d46 0%,#0c1233 30%,#070a17 65%,#050508 100%)}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%}
-.moon{position:fixed;z-index:1;pointer-events:none;top:7vh;right:11vw;width:clamp(64px,15vw,120px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 63% 30%,rgba(0,0,0,.07) 0 9%,transparent 10%),radial-gradient(circle at 34% 62%,rgba(0,0,0,.08) 0 13%,transparent 14%),radial-gradient(circle at 60% 72%,rgba(0,0,0,.06) 0 7%,transparent 8%),radial-gradient(circle at 38% 34%,#fbfaf2,#e2e1d6 55%,#bdbcb2);box-shadow:0 0 40px rgba(235,238,255,.35),0 0 130px rgba(190,200,255,.22)}
+/* moon: real near-side map, drifts across the sky in a slow arc (about 2.5 minutes a crossing) */
+.moon{position:fixed;z-index:0;pointer-events:none;top:0;left:0;width:clamp(64px,15vw,120px);aspect-ratio:1;animation:moonx 150s linear -38s infinite}
+.moon i{display:block;width:100%;height:100%;border-radius:50%;background:#d9d7d0 url(img/moon.jpg) center/cover;box-shadow:inset -5px -4px 12px rgba(0,0,0,.22),0 0 24px rgba(235,238,255,.34),0 0 80px rgba(190,200,255,.2),0 0 160px rgba(160,175,255,.12);animation:moony 75s ease-in-out -38s infinite alternate}
+@keyframes moonx{from{transform:translateX(calc(100vw + 30px))}to{transform:translateX(calc(-100% - 30px))}}
+@keyframes moony{from{transform:translateY(17vh)}to{transform:translateY(5vh)}}
+@media (prefers-reduced-motion:reduce){.moon{transform:translate(calc(89vw - 100%),7vh)}}
 #smoke{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
 .vig{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(8,8,12,.75) 100%)}
 #mrain{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
@@ -35,8 +40,8 @@ a{color:inherit}
 @keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
 </style>
 <div class="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
+<span class="moon" aria-hidden="true"><i></i></span>
 <canvas id="smoke" aria-hidden="true"></canvas>
-<span class="moon" aria-hidden="true"></span>
 <canvas id="mrain" aria-hidden="true"></canvas>
 <div class="vig" aria-hidden="true"></div>
 <canvas id="bats" aria-hidden="true"></canvas>
@@ -61,9 +66,9 @@ a{color:inherit}
 @keyframes pulse{50%{opacity:.3}}
 .term{display:grid;gap:5px;width:min(300px,86vw);min-height:4.4em;text-align:left;font:400 12px/1.3 var(--mono);color:var(--muted);text-shadow:0 0 8px var(--ink)}
 .term .ok{color:var(--green)}
-.term .pbar{display:inline-block;vertical-align:middle;width:92px;height:6px;margin:0 8px 2px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);overflow:hidden}
-.term .pbar i{position:relative;display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--purple),var(--green));box-shadow:0 0 10px rgba(74,222,128,.6);overflow:hidden;transition:width .25s}
-.term .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:translateX(-100%);animation:shine 1.1s linear infinite}
+.term .pbar{display:inline-block;vertical-align:middle;width:92px;height:7px;margin:0 8px 2px;border-radius:99px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 0 10px rgba(0,0,0,.6);overflow:hidden}
+.term .pbar i{position:relative;display:block;width:0;height:100%;border-radius:inherit;background:#000;box-shadow:0 0 8px rgba(255,255,255,.2);overflow:hidden;transition:width .25s}
+.term .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%);animation:shine 1.1s linear infinite}
 @keyframes shine{to{transform:translateX(100%)}}
 .term .bh{display:inline-block;width:1.25em;height:1.15em;margin-left:7px;vertical-align:-3px;overflow:visible;filter:drop-shadow(0 0 4px rgba(255,77,141,.75));animation:beat 1.2s ease-in-out infinite}
 .term .bh path{transform-box:view-box;transform-origin:12px 20px}
@@ -102,11 +107,11 @@ main{position:relative;z-index:2;min-height:100vh;min-height:100svh;display:grid
 .pill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .av{position:relative;width:118px;height:118px;margin:6px auto 20px}
 .av canvas{position:absolute;left:50%;top:50%;width:360px;height:360px;transform:translate(-50%,-58%);-webkit-mask-image:radial-gradient(closest-side,#000 50%,transparent 100%);mask-image:radial-gradient(closest-side,#000 50%,transparent 100%);pointer-events:none;z-index:0}
-.av img{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid rgba(167,139,250,.6);box-shadow:0 0 0 5px rgba(139,92,246,.1),0 0 34px rgba(139,92,246,.5);animation:breathe 4.5s ease-in-out infinite}
-@keyframes breathe{50%{box-shadow:0 0 0 6px rgba(139,92,246,.17),0 0 52px rgba(139,92,246,.72)}}
-.who{margin:-4px 0 8px;font:700 13px/1 var(--mono);letter-spacing:.22em;padding-left:.22em;color:var(--glight);text-shadow:0 0 6px var(--ink),0 0 14px rgba(74,222,128,.55)}
+.av img{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 0 7px rgba(139,92,246,.1),0 0 34px rgba(139,92,246,.5);animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 1px rgba(255,255,255,.28),0 0 0 8px rgba(139,92,246,.17),0 0 52px rgba(139,92,246,.72)}}
+.who{margin:-4px 0 8px;font:700 13px/1 var(--mono);letter-spacing:.22em;padding-left:.22em;color:#000;text-shadow:0 0 1px rgba(255,255,255,.95),0 0 5px rgba(255,255,255,.6),0 0 14px rgba(190,195,255,.35)}
 h1{position:relative;margin:0 0 12px;font:700 clamp(30px,8.6vw,42px)/1.04 var(--sans);letter-spacing:-1.5px;text-wrap:balance;text-shadow:0 0 6px var(--ink),0 0 26px rgba(139,92,246,.45)}
-h1 em{font-style:normal;color:var(--green);text-shadow:0 0 6px var(--ink),0 0 18px rgba(74,222,128,.6)}
+h1 em{font-style:normal;color:#000;text-shadow:0 0 1px rgba(255,255,255,.95),0 0 7px rgba(255,255,255,.55),0 0 20px rgba(190,195,255,.35)}
 h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;opacity:0;pointer-events:none;text-shadow:none}
 h1::before{color:var(--purple);animation:gl 5.5s infinite}
 h1::after{color:var(--green);animation:gl 5.5s .07s infinite}
@@ -126,9 +131,10 @@ a.row:hover .act,a.row:focus-visible .act,button.row:hover .act,button.row:focus
 a.row:hover,a.row:focus-visible,button.row:hover,button.row:focus-visible,.row.dc:hover,.row.dc:focus-within{outline:none;transform:translateY(-2px);border-color:rgba(var(--c),.95);box-shadow:0 0 0 3px rgba(var(--c),.14),0 0 36px rgba(var(--c),.42)}
 button.row.ok .act{background:var(--purple);color:#fff;box-shadow:0 0 22px rgba(139,92,246,.75)}
 /* brand colours */
-.row.og{--c:210,210,225;background:linear-gradient(120deg,rgba(255,255,255,.1),rgba(255,255,255,.035) 55%,rgba(10,10,15,.9));border-color:rgba(210,210,225,.45);box-shadow:0 0 28px rgba(255,255,255,.1)}
+.row.og{--c:120,120,135;background:linear-gradient(120deg,#25252c,#19191e 55%,#131317);border-color:#34343d;box-shadow:0 0 22px rgba(0,0,0,.55)}
 .row.gh{--c:210,210,225}
-.row.og .ic,.row.gh .ic{background:#000;box-shadow:0 0 14px rgba(255,255,255,.14)}
+.row.og .ic{background:#1f1f25;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 0 12px rgba(0,0,0,.5)}
+.row.gh .ic{background:#000;box-shadow:0 0 14px rgba(255,255,255,.14)}
 .row .ic.og{color:#fff;font:800 8px/1 var(--sans);letter-spacing:-.02em}
 .row.tg{--c:38,165,228}
 .row.dc{--c:88,101,242}
@@ -236,10 +242,10 @@ function rain(cv,o){
     if(t-last>o.ms){
       last=t;
       c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,'+o.fade+')';c.fillRect(0,0,w,h);
-      c.globalCompositeOperation='source-over';c.font=o.fs+'px "JetBrains Mono",ui-monospace,monospace';c.textBaseline='top';
+      c.globalCompositeOperation='source-over';c.font='600 '+o.fs+'px "JetBrains Mono",ui-monospace,monospace';c.textBaseline='top';c.lineWidth=o.lw||2;c.lineJoin='round';
       for(let i=0;i<cols;i++){
         const y=ys[i]*o.fs;
-        if(y>-o.fs){c.fillStyle=Math.random()<.1?o.head:o.color;c.fillText(CH[(Math.random()*CH.length)|0],i*o.fs,y);}
+        if(y>-o.fs){const ch=CH[(Math.random()*CH.length)|0],hd=Math.random()<.1;if(o.stroke){c.strokeStyle=hd?o.headStroke:o.stroke;c.strokeText(ch,i*o.fs,y);}c.fillStyle=hd?o.head:o.color;c.fillText(ch,i*o.fs,y);}
         ys[i]+=sp[i];
         if(y>h&&Math.random()>.97)ys[i]=Math.random()*-14;
       }
@@ -251,7 +257,7 @@ function rain(cv,o){
 
 /* front screen: rain + typed terminal lines */
 let entered=false;
-rain(document.getElementById('gate-rain'),{fs:15,ms:60,fade:.07,color:'rgba(74,222,128,.28)',head:'rgba(134,239,172,.6)',live:()=>!entered});
+rain(document.getElementById('gate-rain'),{fs:15,ms:60,fade:.07,color:'rgba(0,0,0,.92)',head:'#000',stroke:'rgba(170,178,220,.24)',headStroke:'rgba(230,234,255,.55)',lw:2.2,live:()=>!entered});
 const term=document.getElementById('term').children;
 let pct=0,loaded=false,failed=false,l1=false,l3=false,barI=null,barT=null;
 const HEART='<svg class="bh" viewBox="0 0 24 22" aria-hidden="true"><defs><linearGradient id="bhg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path class="l" fill="url(#bhg)" d="M12 4.2C10.4 1.4 6.9.6 4.4 2.3 1.6 4.2 1.2 8.3 3.4 11.1 5.4 13.7 9.2 17 12 20.6L10.6 14.6 13.2 11.2 10.4 7.6Z"/><path class="r" fill="url(#bhg)" d="M12 4.2C13.6 1.4 17.1.6 19.6 2.3 22.4 4.2 22.8 8.3 20.6 11.1 18.6 13.7 14.8 17 12 20.6L10.6 14.6 13.2 11.2 10.4 7.6Z"/></svg>';
@@ -346,7 +352,7 @@ function puff(rgb,seed,dense){
   }
   x.putImageData(img,0,0);return c;
 }
-const SP={g:[puff([74,222,128],11),puff([52,211,110],29),puff([34,197,94],47)],l:puff([134,239,172],83),p:[puff([139,92,246],97),puff([167,139,250],131)],d:[puff([20,20,24],211,1),puff([34,34,40],223,1)],gs:[puff([88,88,96],239,1),puff([120,120,128],251,1)]};
+const SP={k:[puff([4,4,6],11),puff([26,26,32],29),puff([44,44,52],47)],kd:puff([10,10,13],83,1),d:[puff([20,20,24],211,1),puff([34,34,40],223,1)],gs:[puff([88,88,96],239,1),puff([120,120,128],251,1)]};
 function draw(g,p,a){g.globalAlpha=a;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.drawImage(p.img,-p.s/2,-p.s/2,p.s,p.s);g.restore();}
 
 /* stars twinkling in the night sky */
@@ -413,7 +419,7 @@ function draw(g,p,a){g.globalAlpha=a;g.save();g.translate(p.x,p.y);g.rotate(p.r)
   requestAnimationFrame(bf);
 })();
 
-/* green smoke pouring down from the top of the screen (speeds are per second, so a slow frame never slows it down) */
+/* black smoke pouring down from the top of the screen (speeds are per second, so a slow frame never slows it down) */
 const cv=document.getElementById('smoke'),cx=cv.getContext('2d');
 const S=mobile?.35:.5,SK=S*2;let W=1,H=1;
 function fit(){const r=cv.getBoundingClientRect();W=cv.width=Math.max(1,Math.round(r.width*S));H=cv.height=Math.max(1,Math.round(r.height*S));}
@@ -423,8 +429,8 @@ function spawn(p,init){
   const big=Math.max(W,H);
   p.s=big*(.3+Math.random()*.5);p.x=Math.random()*W;p.y=init?Math.random()*H*.7-p.s*.2:-p.s*.4;
   p.vx=(Math.random()-.5)*11*SK;p.vy=(4+Math.random()*11)*SK;p.r=Math.random()*6.28;p.vr=(Math.random()-.5)*.1;
-  const k=Math.random();p.img=k<.72?SP.g[(Math.random()*3)|0]:k<.86?SP.l:SP.p[(Math.random()*2)|0];
-  p.a=(mobile?.34:.28)+Math.random()*.32;return p;
+  p.img=Math.random()<.8?SP.k[(Math.random()*3)|0]:SP.kd;
+  p.a=(mobile?.5:.44)+Math.random()*.36;return p;
 }
 const N=mobile?18:40;
 for(let i=0;i<N;i++)parts.push(spawn({},true));
@@ -432,12 +438,12 @@ let lastT=0;
 addEventListener('pointermove',e=>{
   if(reduce)return;const t=performance.now();if(t-lastT<40)return;lastT=t;
   if(trail.length>30)trail.shift();
-  trail.push({x:e.clientX*S,y:e.clientY*S,s:(34+Math.random()*36)*SK,vx:(Math.random()-.5)*18*SK,vy:(-15-Math.random()*21)*SK,r:Math.random()*6.28,vr:(Math.random()-.5)*1.2,life:1,img:Math.random()<.7?SP.l:SP.p[1]});
+  trail.push({x:e.clientX*S,y:e.clientY*S,s:(34+Math.random()*36)*SK,vx:(Math.random()-.5)*18*SK,vy:(-15-Math.random()*21)*SK,r:Math.random()*6.28,vr:(Math.random()-.5)*1.2,life:1,img:SP.k[(Math.random()*3)|0]});
 },{passive:true});
 let lastF=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-lastF)/1000);lastF=now;
-  cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+  cx.clearRect(0,0,W,H);
   for(const p of parts){
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.s*=1+.03*dt;
     if(p.y>H*.9+p.s*.5||p.x<-p.s||p.x>W+p.s)spawn(p,false);
@@ -449,14 +455,14 @@ function frame(now){
     if(q.life<=0){trail.splice(i,1);continue;}
     draw(cx,q,q.life*.85);
   }
-  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+  cx.globalAlpha=1;
   if(!reduce)requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 /* second screen: code rain over the whole background and thick dark smoke rising off the profile picture */
 function startMain(){
-  rain(document.getElementById('mrain'),{fs:14,ms:55,fade:.075,color:'rgba(74,222,128,.26)',head:'rgba(134,239,172,.56)',live:()=>true});
+  rain(document.getElementById('mrain'),{fs:14,ms:55,fade:.075,color:'rgba(0,0,0,.9)',head:'#000',stroke:'rgba(170,178,220,.2)',headStroke:'rgba(230,234,255,.48)',lw:2.2,live:()=>true});
   const pc=document.getElementById('pfps'),px=pc.getContext('2d'),PS=360,CX=180,CY=209,R=56,pp=[];
   let pl=performance.now(),acc=0;
   function pf(now){
