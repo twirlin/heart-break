@@ -20,6 +20,11 @@
 <link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="imsad">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -31,6 +36,8 @@ html{background:#050508;overflow-x:hidden;overflow-x:clip}
 html.gated,html.gated body{overflow:hidden}
 body{margin:0;min-height:100vh;min-height:100svh;background:#050508;color:var(--fg);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
 a{color:inherit}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+img{-webkit-user-drag:none;user-drag:none}
 a,button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -41,16 +48,24 @@ a,button{-webkit-tap-highlight-color:transparent}
 .sky{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:linear-gradient(180deg,#141d46 0%,#0c1233 30%,#070a17 65%,#050508 100%)}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%}
 /* moon: real near-side map, drifts across the sky in a slow arc (about 2.5 minutes a crossing) */
-.moon{position:fixed;z-index:0;pointer-events:none;top:0;left:0;width:clamp(64px,15vw,120px);aspect-ratio:1;animation:moonx 150s linear -38s infinite}
-.moon i{position:relative;overflow:hidden;transition:filter 1.2s ease,box-shadow 1.2s ease;display:block;width:100%;height:100%;border-radius:50%;background:#d9d7d0 url(img/moon.jpg) center/cover;box-shadow:inset -5px -4px 12px rgba(0,0,0,.22),0 0 24px rgba(235,238,255,.34),0 0 80px rgba(190,200,255,.2),0 0 160px rgba(160,175,255,.12);animation:moony 75s ease-in-out -38s infinite alternate}
-@keyframes moonx{from{transform:translateX(calc(100vw + 30px))}to{transform:translateX(calc(-100% - 30px))}}
-@keyframes moony{from{transform:translateY(17vh)}to{transform:translateY(5vh)}}
+.moon{position:fixed;z-index:0;pointer-events:none;top:clamp(72px,9vh,110px);right:9vw;width:clamp(64px,15vw,120px);aspect-ratio:1;will-change:transform}
+.moon i{position:relative;overflow:hidden;transition:filter 1.2s ease,box-shadow 1.2s ease;display:block;width:100%;height:100%;border-radius:50%;background:#d9d7d0 url(img/moon.jpg) center/cover;box-shadow:inset -5px -4px 12px rgba(0,0,0,.22),0 0 24px rgba(235,238,255,.34),0 0 80px rgba(190,200,255,.2),0 0 160px rgba(160,175,255,.12);animation:mfloat 16s ease-in-out infinite alternate}
+@keyframes mfloat{from{transform:translate(0,0)}to{transform:translate(-9px,6px)}}
 .moon .ph{position:absolute;inset:0;width:100%;height:100%;display:block}
-.moon.blood i{filter:sepia(1) saturate(5) hue-rotate(-28deg) brightness(.85) contrast(1.1);box-shadow:inset -5px -4px 12px rgba(0,0,0,.3),0 0 30px rgba(255,40,40,.6),0 0 90px rgba(200,0,0,.4),0 0 170px rgba(160,0,0,.25)!important}
+/* blood moon: eclipse-red moon, red haze over the sky */
+.moon .bm{position:absolute;inset:0;border-radius:50%;background:url(img/moon-blood.jpg) center/cover;opacity:0;transition:opacity 2.4s ease}
+.moon .ph{transition:opacity 2.4s ease}
+.moon.blood .bm{opacity:1}
+.moon.blood .ph{opacity:0}
+.moon i{transition:filter 1.2s ease,box-shadow 2.4s ease,scale 2.4s ease}
+.moon.blood i{scale:1.08;box-shadow:inset -6px -5px 14px rgba(0,0,0,.3),0 0 22px rgba(225,70,35,.6),0 0 70px rgba(190,35,18,.45),0 0 170px rgba(150,18,10,.32)!important}
+#redsky{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 2.6s ease;background:radial-gradient(circle at 86% 13%,rgba(150,25,12,.42),transparent 42%),linear-gradient(180deg,rgba(80,6,6,.32),rgba(40,0,0,.16) 55%,rgba(60,0,0,.24))}
+body.bloodsky #redsky{opacity:1}
+/* rain */
+#rainfx{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
 /* lightning */
 #bolt{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;opacity:0}
 #flash{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(120% 70% at var(--fx,50%) 0%,rgba(205,215,255,.42),rgba(150,165,255,.12) 45%,transparent 75%)}
-@media (prefers-reduced-motion:reduce){.moon{transform:translate(calc(89vw - 100%),7vh)}}
 #smoke{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
 .vig{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(8,8,12,.75) 100%)}
 #mrain{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
@@ -60,10 +75,12 @@ a,button{-webkit-tap-highlight-color:transparent}
 @keyframes gr{0%{background-position:0 0}25%{background-position:-29px 19px}50%{background-position:19px -29px}75%{background-position:-19px -10px}100%{background-position:0 0}}
 </style>
 <div class="sky" aria-hidden="true"><canvas id="stars"></canvas></div>
-<span class="moon" aria-hidden="true"><i><svg class="ph" viewBox="-1 -1 2 2"><defs><filter id="mblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".035"/></filter></defs><path id="mph" filter="url(#mblur)" fill="rgba(3,5,14,.9)"/></svg></i></span>
+<div id="redsky" aria-hidden="true"></div>
+<span class="moon" aria-hidden="true"><i><svg class="ph" viewBox="-1 -1 2 2"><defs><filter id="mblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".035"/></filter></defs><path id="mph" filter="url(#mblur)" fill="rgba(3,5,14,.9)"/></svg><b class="bm"></b></i></span>
 <canvas id="smoke" aria-hidden="true"></canvas>
 <canvas id="bolt" aria-hidden="true"></canvas>
 <div id="flash" aria-hidden="true"></div>
+<canvas id="rainfx" aria-hidden="true"></canvas>
 <canvas id="mrain" aria-hidden="true"></canvas>
 <div class="vig" aria-hidden="true"></div>
 <canvas id="bats" aria-hidden="true"></canvas>
@@ -149,7 +166,7 @@ main{position:relative;z-index:2;min-height:100vh;min-height:100svh;overflow-x:h
 .pill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .av{position:relative;width:118px;height:118px;margin:6px auto 20px}
 .av canvas{position:absolute;left:50%;top:50%;width:360px;height:360px;transform:translate(-50%,-58%);-webkit-mask-image:radial-gradient(closest-side,#000 50%,transparent 100%);mask-image:radial-gradient(closest-side,#000 50%,transparent 100%);pointer-events:none;z-index:0}
-.av img{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.65)}
+.av img{pointer-events:none;position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.65)}
 .who{margin:-4px 0 8px;font:700 13px/1 var(--mono);letter-spacing:.22em;padding-left:.22em;color:#000;text-shadow:none}
 h1{position:relative;margin:0 0 12px;font:700 clamp(30px,8.6vw,42px)/1.04 var(--sans);letter-spacing:-1.5px;text-wrap:balance;text-shadow:0 0 6px var(--ink),0 0 26px rgba(139,92,246,.45)}
 h1 em{font-style:normal;color:#000;text-shadow:0 0 1px rgba(255,255,255,.95),0 0 7px rgba(255,255,255,.55),0 0 20px rgba(190,195,255,.35)}
@@ -247,7 +264,7 @@ button.row.ok .hd{color:var(--plight)}
       <span class="pill on"><span class="dot"></span>online</span>
       <span class="pill" title="Views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="vc" aria-label="views">—</span></span>
     </div>
-    <div class="av" style="--d:1"><canvas id="pfps" width="360" height="360" aria-hidden="true"></canvas><img src="img/avatar.jpg" alt="Profile picture" width="480" height="480"></div>
+    <div class="av" style="--d:1"><canvas id="pfps" width="360" height="360" aria-hidden="true"></canvas><img src="img/avatar.jpg" alt="Profile picture" width="480" height="480" draggable="false"></div>
     <p class="who" style="--d:1.6">@Credits FAiL</p>
     <h1 style="--d:2" data-t="Long as you’re you ###">Long as you’re you <em>###</em></h1>
     <p class="bio" style="--d:3" aria-hidden="true"><span id="bio">x_X</span></p>
@@ -331,6 +348,7 @@ button.row.ok .hd{color:var(--plight)}
 <button id="snd" type="button" hidden aria-label="Pause music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sndt">save me</span></button>
 <audio id="song" loop preload="none"></audio>
 <audio id="amb" src="ambient.mp3" loop preload="auto"></audio>
+<audio id="rainS" src="rain.mp3" loop preload="auto"></audio>
 
 <script>
 {
@@ -451,7 +469,7 @@ function decrypt(){
 typeLine(term[0],'> connecting to imsad.lol',()=>{heart(term[0]);setTimeout(decrypt,250);});
 
 /* music + night ambience: fetch the song with real progress, both start on enter, both pause when the page is hidden */
-const gate=document.getElementById('gate'),enterBtn=document.getElementById('enter'),song=document.getElementById('song'),amb=document.getElementById('amb'),snd=document.getElementById('snd'),sndt=document.getElementById('sndt');
+const gate=document.getElementById('gate'),enterBtn=document.getElementById('enter'),song=document.getElementById('song'),amb=document.getElementById('amb'),rainS=document.getElementById('rainS'),snd=document.getElementById('snd'),sndt=document.getElementById('sndt');
 let blob=null;
 fetch(SONG).then(r=>{
   if(!r.ok)throw new Error('no song');
@@ -471,7 +489,7 @@ let userPaused=false;
 function setUI(){const on=!song.paused;snd.classList.toggle('paused',!on);sndt.textContent=on?TITLE:'paused';snd.setAttribute('aria-label',on?'Pause music':'Play music');}
 song.addEventListener('play',setUI);song.addEventListener('pause',setUI);
 function quiet(p){if(p&&p.catch)p.catch(()=>{});}
-function playAll(){if(actx&&actx.state!=='running')quiet(actx.resume());quiet(song.play());quiet(amb.play());}
+function playAll(){if(actx&&actx.state!=='running')quiet(actx.resume());quiet(song.play());quiet(amb.play());quiet(rainS.play());}
 /* music visualiser: listen to the song (started from the enter tap, as phones require) */
 const AMB_VOL=.78;let ambRouted=false;
 function setupViz(){
@@ -486,23 +504,24 @@ function setupViz(){
     document.body.classList.add('viz');
   }catch(e){actx=null;an=null;}
 }
-function pauseAll(){song.pause();amb.pause();}
+function pauseAll(){song.pause();amb.pause();rainS.pause();}
 /* wind and bat sounds on the front screen too: straight away if the browser allows sound, otherwise from the first touch, click or key press */
 let ambOn=false;const AMB_EV=['pointerdown','touchend','keydown'];
-function startAmb(){if(ambOn)return;const p=amb.play();if(p&&p.then)p.then(()=>{ambOn=true;AMB_EV.forEach(e=>removeEventListener(e,startAmb));},()=>{});else ambOn=true;}
+function startAmb(){if(ambOn)return;quiet(rainS.play());const p=amb.play();if(p&&p.then)p.then(()=>{ambOn=true;AMB_EV.forEach(e=>removeEventListener(e,startAmb));},()=>{});else ambOn=true;}
 startAmb();AMB_EV.forEach(e=>addEventListener(e,startAmb,{passive:true}));
 gate.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 enterBtn.addEventListener('click',()=>{
   if(entered)return;entered=true;
+  try{if(!reduce&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{});}catch(e){}
   gate.classList.add('burst');
   scrollTo(0,0);
   setTimeout(()=>{document.documentElement.classList.remove('gated');scrollTo(0,0);gate.classList.add('out');document.body.classList.add('in');startMain();},reduce?0:400);
   setTimeout(()=>{gate.hidden=true;},1350);
   setTimeout(faces,1400);
-  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;if(!ambRouted)amb.volume=AMB_VOL;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();quiet(amb.play());}catch(e){}
+  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;if(!ambRouted)amb.volume=AMB_VOL;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();quiet(amb.play());quiet(rainS.play());}catch(e){}
 });
 snd.addEventListener('click',()=>{if(song.paused){userPaused=false;playAll();}else{userPaused=true;pauseAll();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();return;}if(entered){if(!userPaused)playAll();}else if(ambOn)quiet(amb.play());});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();return;}if(entered){if(!userPaused)playAll();}else if(ambOn){quiet(amb.play());quiet(rainS.play());}});
 addEventListener('pagehide',pauseAll);
 
 /* faces that scramble into each other under the headline */
@@ -744,6 +763,43 @@ function strike(big){
 }
 if(!reduce){const nextStrike=()=>setTimeout(()=>{strike(false);nextStrike();},38000+Math.random()*45000);setTimeout(()=>{strike(false);nextStrike();},15000+Math.random()*12000);}
 
+/* rain: thin streaks falling at a slight slant */
+(function(){
+  if(reduce)return;
+  const cv=document.getElementById('rainfx'),c=cv.getContext('2d'),N=mobile?55:110,SL=.17;let w=0,h=0,last=performance.now();const drops=[];
+  function fit(){w=cv.clientWidth;h=cv.clientHeight;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);c.setTransform(DPR,0,0,DPR,0,0);}
+  fit();onWidth.push(fit);
+  const mk=top=>({x:Math.random()*(w+160)-120,y:top?-20-Math.random()*h*.4:Math.random()*h,l:12+Math.random()*18,v:750+Math.random()*520,a:(.09+Math.random()*.17).toFixed(3)});
+  for(let i=0;i<N;i++)drops.push(mk(false));
+  (function f(t){
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    c.clearRect(0,0,w,h);c.lineWidth=1;c.lineCap='round';const col=document.body.classList.contains('bloodsky')?'rgba(255,125,110,':'rgba(185,198,255,';
+    for(const d of drops){
+      d.y+=d.v*dt;d.x+=d.v*SL*dt;
+      if(d.y>h+20||d.x>w+40)Object.assign(d,mk(true));
+      c.strokeStyle=col+d.a+')';c.beginPath();c.moveTo(d.x,d.y);c.lineTo(d.x-d.l*SL,d.y-d.l);c.stroke();
+    }
+    requestAnimationFrame(f);
+  })(last);
+})();
+
+/* tilt: the moon and stars shift a little when you tilt your phone (or move the mouse on a computer) */
+(function(){
+  if(reduce)return;
+  const st=document.getElementById('stars'),mo=document.querySelector('.moon'),touch=matchMedia('(hover: none)').matches;let tx=0,ty=0,gx=0,gy=0,lx=9,ly=9;
+  const set=(x,y)=>{tx=Math.max(-1,Math.min(1,x));ty=Math.max(-1,Math.min(1,y));};
+  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;set(e.gamma/25,(e.beta-50)/25);},{passive:true});
+  if(!touch)addEventListener('pointermove',e=>set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
+  (function f(){
+    gx+=(tx-gx)*.06;gy+=(ty-gy)*.06;
+    if(Math.abs(gx-lx)>.002||Math.abs(gy-ly)>.002){lx=gx;ly=gy;mo.style.transform='translate('+(gx*-16).toFixed(1)+'px,'+(gy*-11).toFixed(1)+'px)';st.style.transform='translate('+(gx*-6).toFixed(1)+'px,'+(gy*-5).toFixed(1)+'px)';}
+    requestAnimationFrame(f);
+  })();
+})();
+
+/* app mode: lets people add imsad.lol to their home screen and open it like an app */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
 /* easter egg: tap the moon 3 times for a blood moon, lightning and a swarm of bats */
 const moonEl=document.querySelector('.moon');let mTaps=[],bloodT=0;
 addEventListener('pointerdown',e=>{
@@ -751,7 +807,7 @@ addEventListener('pointerdown',e=>{
   const r=moonEl.firstElementChild.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   if(!r.width||Math.hypot(e.clientX-cx,e.clientY-cy)>r.width*.65)return;
   const now=performance.now();mTaps=mTaps.filter(t=>now-t<1700);mTaps.push(now);
-  if(mTaps.length>=3){mTaps=[];moonEl.classList.add('blood');clearTimeout(bloodT);bloodT=setTimeout(()=>moonEl.classList.remove('blood'),7500);strike(true);if(window.batSwarm)window.batSwarm(cx,cy);}
+  if(mTaps.length>=3){mTaps=[];moonEl.classList.add('blood');document.body.classList.add('bloodsky');clearTimeout(bloodT);bloodT=setTimeout(()=>{moonEl.classList.remove('blood');document.body.classList.remove('bloodsky');},12000);strike(true);if(window.batSwarm)window.batSwarm(cx,cy);}
 },{passive:true});
 
 /* projects pop-up */
