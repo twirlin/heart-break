@@ -882,11 +882,17 @@ if(XMAS)(function(){
     document.documentElement.dataset.wx=k;if(location.search.includes('noview'))document.title='QM | weather code '+k+', cloud '+cl+'%, wind '+wind;
     if(entered?!userPaused:ambOn)playRain();
   }
-  const KEY='hb_wx',J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();});
+  const KEY='hb_wx',J=u=>Promise.race([fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();}),new Promise((_,no)=>setTimeout(no,5000))]);
+  /* backup forecast (MET Norway), turned into the same numbers */
+  const norway=(la,lo)=>J('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+la+'&lon='+lo).then(j=>{
+    const x=j.properties.timeseries[0].data,i=x.instant.details,y=((x.next_1_hours||x.next_6_hours||{}).summary||{}).symbol_code||'',hv=y.includes('heavy'),lt=y.includes('light');
+    const k=y.includes('thunder')?95:y.includes('snow')||y.includes('sleet')?(hv?75:lt?71:73):y.includes('rain')?(hv?65:lt?61:63):y.includes('fog')?45:0;
+    return {current:{weather_code:k,cloud_cover:i.cloud_area_fraction,wind_speed_10m:i.wind_speed*3.6,wind_direction_10m:i.wind_from_direction}};});
   try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Date.now()-o.t<12e5){apply(o.d);return;}}catch(e){}
   J('https://get.geojs.io/v1/ip/geo.json').catch(()=>J('https://ipwho.is/')).then(g=>{
     const la=parseFloat(g.latitude),lo=parseFloat(g.longitude);if(!isFinite(la)||!isFinite(lo))throw 0;
-    return J('https://api.open-meteo.com/v1/forecast?latitude='+la.toFixed(1)+'&longitude='+lo.toFixed(1)+'&current=weather_code,cloud_cover,wind_speed_10m,wind_direction_10m');
+    const a=la.toFixed(1),b=lo.toFixed(1);
+    return J('https://api.open-meteo.com/v1/forecast?latitude='+a+'&longitude='+b+'&current=weather_code,cloud_cover,wind_speed_10m,wind_direction_10m').catch(()=>norway(a,b));
   }).then(j=>{apply(j.current);try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:j.current}));}catch(e){}}).catch(()=>{});
 })();
 
