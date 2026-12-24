@@ -856,7 +856,7 @@ if(XMAS)(function(){
     const cl=+d.cloud_cover||0,fog=k===45||k===48;
     document.getElementById('stars').style.opacity=(1-cl/100*.6).toFixed(2);
     document.getElementById('fogfx').style.opacity=fog?1:cl>85?.3:0;
-    document.documentElement.dataset.wx=k;
+    document.documentElement.dataset.wx=k;if(location.search.includes('noview'))document.title='QM | weather code '+k+', cloud '+cl+'%, wind '+wind;
     if(entered?!userPaused:ambOn)playRain();
   }
   const KEY='hb_wx',J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();});
