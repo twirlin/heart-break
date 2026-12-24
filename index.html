@@ -597,12 +597,10 @@ function startAmb(){
   const p=amb.play();if(p&&p.then)p.then(ok,()=>{ambTry=false;});else ok();
 }
 ['pageshow','focus'].forEach(e=>addEventListener(e,startAmb));
-/* a tap before 100% makes no sound, it only gets the browser's permission so the sounds can start on time */
-function unlock(){
-  if(cracked||entered)return;['touchend','click'].forEach(e=>removeEventListener(e,unlock));
-  [amb,rainS].forEach(a=>{a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{if(!entered&&!ambOn&&!ambTry){a.pause();a.currentTime=0;}a.muted=false;},()=>{a.muted=false;});});
-}
-['touchend','click'].forEach(e=>addEventListener(e,unlock,{passive:true}));
+/* a tap, click or key press before 100% makes no sound, it only gets the browser's permission so the sounds can start on time.
+   play then pause straight away inside the tap: Safari only remembers the permission this way (a muted start doesn't count there) */
+function unlock(){if(cracked||entered)return;[amb,rainS].forEach(a=>{quiet(a.play());a.pause();});}
+['touchend','click','keydown'].forEach(e=>addEventListener(e,unlock,{passive:true}));
 gate.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 enterBtn.addEventListener('click',()=>{
   if(entered)return;entered=true;
