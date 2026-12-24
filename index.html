@@ -1139,12 +1139,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePop();});
 const vc=document.getElementById('vc'),CAPI='https://abacus.jasoncameron.dev/',CKEY='imsad.lol/views';
 let seen=false;try{seen=localStorage.getItem('hb_seen2')==='1';}catch(e){}
 if(location.search.includes('noview'))seen=true;
-fetch(CAPI+(seen?'get/':'hit/')+CKEY)
-  .then(r=>r.json())
-  .then(j=>{const n=parseInt(j&&j.value,10);
-    if(Number.isFinite(n)&&n>=0){vc.textContent=n.toLocaleString('en-GB');if(!seen){try{localStorage.setItem('hb_seen2','1');}catch(e){}}}
-    else vc.textContent='0';})
-  .catch(()=>{});
+/* the service sometimes says it's busy: show the last known count, wait and try again, never show 0 for that */
+try{const o=localStorage.getItem('hb_vc');if(o)vc.textContent=o;}catch(e){}
+(function count(n){
+  const again=()=>{if(n<6)setTimeout(()=>count(n+1),1300*(n+1)+Math.random()*900);};
+  fetch(CAPI+(seen?'get/':'hit/')+CKEY).then(r=>r.json()).then(j=>{
+    const v=parseInt(j&&j.value,10);if(!(v>=0)){again();return;}
+    vc.textContent=v.toLocaleString('en-GB');
+    try{localStorage.setItem('hb_vc',vc.textContent);if(!seen)localStorage.setItem('hb_seen2','1');}catch(e){}
+  }).catch(()=>{if(seen)again();});
+})(0);
 }
 </script>
 </body>
