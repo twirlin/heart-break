@@ -542,7 +542,7 @@ function decrypt(){
     let s='';for(let i=k;i<FILE.length;i++)s+=BYTES[(Math.random()*BYTES.length)|0];
     hx.innerHTML='  ↳ <b>'+FILE.slice(0,k)+'</b>'+s;
     if(shown>=100){
-      clearInterval(iv);term[1].classList.add('done');hx.innerHTML='  ↳ <b>'+FILE+'</b> ✓';
+      clearInterval(iv);term[1].classList.add('done');cracked=true;startAmb();hx.innerHTML='  ↳ <b>'+FILE+'</b> ✓';
       setTimeout(()=>{term[3].className='ok';typeLine(term[3],'> access granted');},420);
     }
   },45);
@@ -590,15 +590,20 @@ function setupViz(){
   }catch(e){actx=null;an=null;}
 }
 function pauseAll(){song.pause();amb.pause();rainS.pause();}
-/* wind and bat sounds on the front screen: they try to play the moment the page opens; if the browser blocks that, the first press anywhere (or any key) starts them. the song only starts on enter */
-let ambOn=false;const PRESS=['pointerup','touchend','click','keydown'];
+/* wind and bat sounds on the front screen: silent until the audio bar hits 100%, then they start by themselves.
+   a press before 100% makes no sound, it gets the browser's permission (play then pause inside the press, the only way Safari remembers it).
+   if nobody has pressed anything by 100% and the browser blocks sound, the first press anywhere starts them. the song only starts on enter */
+let ambOn=false,cracked=false;const PRESS=['pointerup','touchend','click','keydown'];
 function startAmb(){
-  if(ambOn||entered||document.hidden)return;playRain();
-  const ok=()=>{ambOn=true;PRESS.forEach(e=>removeEventListener(e,startAmb));};
-  const p=amb.play();if(p&&p.then)p.then(ok,()=>{});else ok();
+  if(!cracked||ambOn||entered||document.hidden)return;playRain();
+  const p=amb.play();if(p&&p.then)p.then(()=>{ambOn=true;},()=>{});else ambOn=true;
 }
-startAmb();['load','pageshow','focus'].forEach(e=>addEventListener(e,startAmb));amb.addEventListener('canplaythrough',startAmb,{once:true});
-PRESS.forEach(e=>addEventListener(e,startAmb,{passive:true}));
+function press(){
+  if(entered||ambOn)return;if(cracked){startAmb();return;}
+  [amb,rainS].forEach(a=>{quiet(a.play());a.pause();});
+}
+PRESS.forEach(e=>addEventListener(e,press,{passive:true}));
+['pageshow','focus'].forEach(e=>addEventListener(e,startAmb));
 gate.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 enterBtn.addEventListener('click',()=>{
   if(entered)return;entered=true;
