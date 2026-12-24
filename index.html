@@ -539,7 +539,7 @@ function decrypt(){
     let s='';for(let i=k;i<FILE.length;i++)s+=BYTES[(Math.random()*BYTES.length)|0];
     hx.innerHTML='  ↳ <b>'+FILE.slice(0,k)+'</b>'+s;
     if(shown>=100){
-      clearInterval(iv);term[1].classList.add('done');hx.innerHTML='  ↳ <b>'+FILE+'</b> ✓';
+      clearInterval(iv);term[1].classList.add('done');cracked=true;startAmb();hx.innerHTML='  ↳ <b>'+FILE+'</b> ✓';
       setTimeout(()=>{term[3].className='ok';typeLine(term[3],'> access granted');},420);
     }
   },45);
@@ -586,16 +586,22 @@ function setupViz(){
   }catch(e){actx=null;an=null;}
 }
 function pauseAll(){song.pause();amb.pause();rainS.pause();}
-/* wind and bat sounds on the front screen: they start by themselves wherever the browser allows it. taps on empty space do nothing; if the browser blocks sound, the enter button starts everything */
-let ambOn=false,ambTry=false;
+/* wind and bat sounds on the front screen: they start the moment the audio bar hits 100%, wherever the browser allows it (the song waits for enter). taps on empty space do nothing; if the browser blocks sound, the enter button starts everything */
+let ambOn=false,ambTry=false,cracked=false;
 function startAmb(){
-  if(ambOn||ambTry||entered||document.hidden)return;ambTry=true;playRain();
+  if(!cracked||ambOn||ambTry||entered||document.hidden)return;ambTry=true;playRain();
   const ok=()=>{ambOn=true;ambTry=false;if(entered||actx)return;
     /* sound is allowed here, so switch the thunder on too */
     try{const AC=window.AudioContext||window.webkitAudioContext,t=new AC();setTimeout(()=>{const run=t.state==='running';t.close();if(run&&!entered)setupViz();},400);}catch(e){}};
   const p=amb.play();if(p&&p.then)p.then(ok,()=>{ambTry=false;});else ok();
 }
-startAmb();['load','pageshow','focus'].forEach(e=>addEventListener(e,startAmb));amb.addEventListener('canplaythrough',startAmb,{once:true});
+['pageshow','focus'].forEach(e=>addEventListener(e,startAmb));
+/* a tap before 100% makes no sound, it only gets the browser's permission so the sounds can start on time */
+function unlock(){
+  if(cracked||entered)return;['touchend','click'].forEach(e=>removeEventListener(e,unlock));
+  [amb,rainS].forEach(a=>{a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{if(!entered&&!ambOn&&!ambTry){a.pause();a.currentTime=0;}a.muted=false;},()=>{a.muted=false;});});
+}
+['touchend','click'].forEach(e=>addEventListener(e,unlock,{passive:true}));
 gate.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 enterBtn.addEventListener('click',()=>{
   if(entered)return;entered=true;
@@ -605,7 +611,7 @@ enterBtn.addEventListener('click',()=>{
   setTimeout(()=>{document.documentElement.classList.remove('gated');scrollTo(0,0);gate.classList.add('out');document.body.classList.add('in');startMain();},reduce?0:400);
   setTimeout(()=>{gate.hidden=true;},1350);
   setTimeout(faces,1400);
-  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;if(!ambRouted)amb.volume=AMB_VOL;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();quiet(amb.play());playRain();}catch(e){}
+  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;if(!ambRouted)amb.volume=AMB_VOL;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();amb.muted=rainS.muted=false;quiet(amb.play());playRain();}catch(e){}
 });
 snd.addEventListener('click',()=>{if(song.paused){userPaused=false;playAll();}else{userPaused=true;pauseAll();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();return;}if(entered){if(!userPaused)playAll();}else if(ambOn){quiet(amb.play());playRain();}else startAmb();});
