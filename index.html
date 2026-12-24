@@ -594,9 +594,7 @@ function pauseAll(){song.pause();amb.pause();rainS.pause();}
 let ambOn=false,ambTry=false,cracked=false;
 function startAmb(){
   if(!cracked||ambOn||ambTry||entered||document.hidden)return;ambTry=true;playRain();
-  const ok=()=>{ambOn=true;ambTry=false;if(entered||actx)return;
-    /* sound is allowed here, so switch the thunder on too */
-    try{const AC=window.AudioContext||window.webkitAudioContext,t=new AC();setTimeout(()=>{const run=t.state==='running';t.close();if(run&&!entered)setupViz();},400);}catch(e){}};
+  const ok=()=>{ambOn=true;ambTry=false;};
   const p=amb.play();if(p&&p.then)p.then(ok,()=>{ambTry=false;});else ok();
 }
 ['pageshow','focus'].forEach(e=>addEventListener(e,startAmb));
