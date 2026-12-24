@@ -574,7 +574,7 @@ let rainGain=null;
 function playRain(){if(WX.rain>0)quiet(rainS.play());else rainS.pause();if(rainGain)rainGain.gain.value=[0,1,1.7,2.6][Math.ceil(WX.rain)];}
 function playAll(){if(actx&&actx.state!=='running')quiet(actx.resume());quiet(song.play());quiet(amb.play());playRain();}
 /* music visualiser: listen to the song (started from the enter tap, as phones require) */
-const AMB_VOL=.78;let ambRouted=false;
+const AMB_VOL=.78,SONG_VOL=.6;let ambRouted=false,songGain=null;
 function setupViz(){
   if(actx||reduce)return;
   try{
@@ -582,7 +582,8 @@ function setupViz(){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     actx=new AC();const src=actx.createMediaElementSource(song);
     an=actx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.78;
-    src.connect(an);an.connect(actx.destination);fd=new Uint8Array(an.frequencyBinCount);
+    /* Safari ignores song.volume once the song is routed here, so its level is set on a gain instead */
+    songGain=actx.createGain();songGain.gain.value=SONG_VOL;src.connect(an);an.connect(songGain);songGain.connect(actx.destination);fd=new Uint8Array(an.frequencyBinCount);
     try{const as=actx.createMediaElementSource(amb),ag=actx.createGain();ag.gain.value=AMB_VOL;as.connect(ag);ag.connect(actx.destination);ambRouted=true;}catch(e){}
     try{const rs=actx.createMediaElementSource(rainS);rainGain=actx.createGain();rs.connect(rainGain);rainGain.connect(actx.destination);}catch(e){}
     document.body.classList.add('viz');
@@ -610,7 +611,7 @@ enterBtn.addEventListener('click',()=>{
   setTimeout(()=>{document.documentElement.classList.remove('gated');scrollTo(0,0);gate.classList.add('out');document.body.classList.add('in');startMain();},reduce?0:400);
   setTimeout(()=>{gate.hidden=true;},1350);
   setTimeout(faces,1400);
-  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;if(!ambRouted)amb.volume=AMB_VOL;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();amb.muted=rainS.muted=false;quiet(amb.play());playRain();}catch(e){}
+  try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;if(songGain){song.volume=1;const g=songGain.gain,t=actx.currentTime;g.setValueAtTime(.04,t);g.linearRampToValueAtTime(.12,t+1.2);g.linearRampToValueAtTime(SONG_VOL,t+3.2);}else song.volume=SONG_VOL;if(!ambRouted)amb.volume=AMB_VOL;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();amb.muted=rainS.muted=false;quiet(amb.play());playRain();}catch(e){}
 });
 snd.addEventListener('click',()=>{if(song.paused){userPaused=false;playAll();}else{userPaused=true;pauseAll();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();return;}if(entered){if(!userPaused)playAll();}else if(ambOn){quiet(amb.play());playRain();}else startAmb();});
