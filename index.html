@@ -226,9 +226,10 @@ button.row.ok .act{background:var(--purple);color:#fff;box-shadow:0 0 22px rgba(
 /* x name as a barcode: straight lowercase l's packed tight */
 .bar{font-family:Helvetica,Arial,"Liberation Sans",sans-serif;font-weight:400;letter-spacing:.02em}
 .bar{white-space:nowrap}
-.row.xx .cpn,.row.ig .cpn{white-space:nowrap}
-@media (max-width:385px){.row.xx,.row.ig{gap:8px}.row.xx .hd,.row.xx .copy,.row.ig .copy{font-size:13.5px}.row.xx .cpi,.row.ig .cpi{margin-left:5px}.row.xx .vb{margin-left:4px;width:14px;height:14px}.row.xx .lab,.row.ig .lab{font-size:10px}}
+.row.xx .cpn,.row.ig .cpn,.row.dc .cpn{white-space:nowrap}
+@media (max-width:385px){.row.xx,.row.ig,.row.dc{gap:8px}.row.xx .hd,.row.xx .copy,.row.ig .copy,.row.dc .copy{font-size:13.5px}.row.xx .cpi,.row.ig .cpi,.row.dc .cpi{margin-left:5px}.row.xx .vb{margin-left:4px;width:14px;height:14px}.row.xx .lab,.row.ig .lab,.row.dc .lab{font-size:10px}}
 .row .vb{width:16px;height:16px;flex:none;margin-left:6px;fill:none}
+.row .vb.nt{width:23px;height:18px;filter:drop-shadow(0 0 5px rgba(200,110,255,.6))}
 .copy.ok .vb{display:none}
 .row.tg{--c:38,165,228}
 .row.dc{--c:88,101,242}
@@ -341,7 +342,7 @@ button.row.ok .hd{color:var(--plight)}
       <div class="row dc">
         <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1-2-1 .5-.4a14.2 14.2 0 0 0 12.2 0l.5.4-2 1 1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.7zM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg></span>
         <span class="lab">discord</span>
-        <button class="copy" type="button" data-copy="juliawolf" aria-label="Copy Discord username juliawolf"><span class="cpn">@juliawolf</span><svg class="cpi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+        <button class="copy" type="button" data-copy="juliawolf" aria-label="Copy Discord username juliawolf"><span class="cpn">@juliawolf</span><svg class="vb nt" viewBox="0 0 30 24" role="img" aria-label="Discord Nitro"><defs><linearGradient id="ntg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff80f4"/><stop offset=".55" stop-color="#b673f8"/><stop offset="1" stop-color="#6f7bff"/></linearGradient></defs><g fill="none" stroke="url(#ntg)" stroke-linecap="round"><circle cx="19" cy="12" r="8.6" stroke-width="3.4"/><path d="M5.5 6.6H12M1.8 11.9H9M4.6 17.2H11.4" stroke="#e07cf6" stroke-width="2.6"/></g><path d="M19 7.8l3.7 2.1v4.2L19 16.2l-3.7-2.1V9.9z" fill="#fff"/></svg><svg class="cpi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         <a class="open" href="https://discord.gg/FuVBBZKUYv" target="_blank" rel="noopener" aria-label="Open my Discord server">open ↗</a>
       </div>
       <div class="row pn">
