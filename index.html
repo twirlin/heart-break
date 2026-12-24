@@ -163,9 +163,9 @@ body.bloodsky #redsky{opacity:1}
 .term{display:grid;gap:5px;width:min(300px,86vw);min-height:6em;text-align:left;font:400 12px/1.3 var(--mono);color:#cfc4e6;text-shadow:0 0 8px var(--ink)}
 /* access granted: black text on a terminal highlight that grows as it types */
 .term .ok{justify-self:start;color:#000;background:#cfd0d8;padding:2px 6px 1px;border-radius:2px;font-weight:600;text-shadow:none;box-shadow:0 0 14px rgba(0,0,0,.65)}
-/* decrypting bar: black and segmented, runs to 100 with a sweep, blinks when done */
-.term .pbar{display:inline-block;vertical-align:middle;width:92px;height:7px;margin:0 8px 2px;border-radius:2px;background:rgba(255,255,255,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 10px rgba(0,0,0,.6);overflow:hidden}
-.term .pbar i{position:relative;display:block;width:0;height:100%;background:repeating-linear-gradient(90deg,#000 0 6px,rgba(0,0,0,.5) 6px 7px);overflow:hidden}
+/* decrypting bar: neon green and segmented, runs to 100 with a sweep, blinks when done */
+.term .pbar{display:inline-block;vertical-align:middle;width:92px;height:7px;margin:0 8px 2px;border-radius:2px;background:rgba(4,22,12,.7);box-shadow:inset 0 0 0 1px rgba(61,255,124,.45),0 0 12px rgba(61,255,124,.45);overflow:hidden}
+.term .pbar i{position:relative;display:block;width:0;height:100%;background:repeating-linear-gradient(90deg,#3dff7c 0 6px,rgba(8,70,30,.9) 6px 7px);box-shadow:0 0 10px rgba(61,255,124,.9);overflow:hidden}
 .term .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:translateX(-100%);animation:shine 1s linear infinite}
 @keyframes shine{to{transform:translateX(100%)}}
 .term .done .pbar i{animation:pflash .4s steps(1) 2}
