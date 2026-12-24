@@ -153,6 +153,27 @@ body.bloodsky #redsky{opacity:1}
 .enter{display:inline-flex;align-items:center;gap:10px;font:500 14px/1 var(--mono);letter-spacing:.06em;color:var(--fg);padding:12px 19px 12px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(14,14,20,.88);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .25s,box-shadow .25s,transform .15s}
 .enter:hover,.enter:active{border-color:#000;box-shadow:0 0 0 2px #000,0 0 24px rgba(0,0,0,.85)}
 .enter:active{transform:scale(.97)}
+/* locked until the audio is decrypted: scrambled letters snap in one by one in random order, pink light runs round the edge, padlock pops open */
+@property --lp{syntax:'<percentage>';inherits:true;initial-value:0%}
+.enter{position:relative}
+.enter .etx{position:relative;display:inline-block;white-space:pre}
+.enter .etx i{visibility:hidden;font-style:normal}
+.enter .etx b{position:absolute;inset:0;font-weight:inherit;text-align:center}
+.enter .etx u{text-decoration:none;color:#ff52d2;text-shadow:0 0 8px rgba(255,82,210,.8)}
+.enter .lk{display:none;flex:none;width:14px;height:18px;overflow:visible;fill:#ff52d2;filter:drop-shadow(0 0 5px rgba(255,82,210,.8))}
+.enter .lk .sh{fill:none;stroke:#ff52d2;stroke-width:2.4;stroke-linecap:round;transform-origin:14.5px 11px;transition:transform .28s cubic-bezier(.3,1.7,.5,1)}
+.enter .lk .kh{stroke:#1a0418;stroke-width:2.2;stroke-linecap:round}
+.enter.locked .lk,.enter.opening .lk{display:block}
+.enter.locked .cur,.enter.opening .cur{display:none}
+.enter.opening .lk .sh{transform:translateY(-3px) rotate(32deg)}
+.enter::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;opacity:0;background:conic-gradient(from -90deg,#ff52d2 0,#ffc2f2 var(--lp),transparent calc(var(--lp) + 1%));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;transition:opacity .6s ease,--lp .12s linear}
+.enter.locked::before,.enter.opening::before{opacity:1}
+.enter.opening{animation:unlock .55s ease-out}
+@keyframes unlock{0%{box-shadow:0 0 0 0 rgba(255,82,210,.9)}40%{transform:scale(1.05)}100%{box-shadow:0 0 0 22px rgba(255,82,210,0)}}
+.enter.deny{animation:deny .38s linear}
+.enter.deny .etx b{color:#ff4560;text-shadow:0 0 10px rgba(255,69,96,.8)}
+.enter.deny .lk{fill:#ff4560}.enter.deny .lk .sh{stroke:#ff4560}
+@keyframes deny{15%{transform:translateX(-7px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(3px)}}
 /* Mac-style arrow pointer that glides in and clicks */
 .enter .cur{position:relative;display:inline-block;flex:none;width:14px;height:18px;transform-origin:3px 2px;animation:cmove 2s ease-in-out infinite}
 .enter .cur svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))}
@@ -194,7 +215,7 @@ body.bloodsky #redsky{opacity:1}
   <span class="gbg" aria-hidden="true"></span><span class="gtint" aria-hidden="true"></span>
   <canvas id="gate-rain" aria-hidden="true"></canvas>
   <span class="bwrap"><span class="banner"><img src="img/swag.jpg" alt="SWAG written across four raised palms" width="828" height="464"><i></i><b class="track"></b></span><span class="hat" aria-hidden="true"><img class="h2" src="img/santa-tail.webp" alt="" draggable="false"><img class="h1" src="img/santa-hat.webp" alt="" draggable="false"></span></span>
-  <button class="enter" id="enter" type="button"><span class="cur" aria-hidden="true"><svg viewBox="0 0 20 24"><path d="M3 1.5V19.5L7.6 15.2L10.8 22.1L13.8 20.7L10.6 14H17Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>click here to enter</button>
+  <button class="enter locked" id="enter" type="button" aria-label="click here to enter" aria-disabled="true"><span class="cur" aria-hidden="true"><svg viewBox="0 0 20 24"><path d="M3 1.5V19.5L7.6 15.2L10.8 22.1L13.8 20.7L10.6 14H17Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span><svg class="lk" viewBox="0 0 20 24" aria-hidden="true"><path class="sh" d="M5.5 11V7.5a4.5 4.5 0 0 1 9 0V11"/><rect x="2.5" y="10.5" width="15" height="11.5" rx="2.6"/><path class="kh" d="M10 15v3"/></svg><span class="etx" aria-hidden="true"><i>click here to enter</i><b id="etx"></b></span></button>
   <span class="term" id="term" aria-live="polite"><span></span><span></span><span class="hex" aria-hidden="true"></span><span></span></span>
   <p class="nye" hidden></p>
 </div>
@@ -526,19 +547,39 @@ function shatter(h){
   setTimeout(()=>box.remove(),4600);
 }
 
+/* enter button lock: p is 0-100, follows the audio bar */
+const eb=document.getElementById('enter'),etx=document.getElementById('etx'),ELAB='click here to enter',EGL='#%&$@!?/\\|<>*+=~^{}[]';
+const eOrd=[...ELAB].map((c,i)=>i).filter(i=>ELAB[i]!==' ').sort(()=>Math.random()-.5);
+let lockP=0,denyT=0,lockIv=0;
+function lockDraw(){
+  if(denyT)return;const open=new Set(eOrd.slice(0,Math.floor(lockP/100*eOrd.length)));
+  etx.innerHTML=[...ELAB].map((c,i)=>c===' '||open.has(i)?c:'<u>'+EGL[Math.random()*EGL.length|0].replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))+'</u>').join('');
+}
+function lockSet(p){lockP=p;eb.style.setProperty('--lp',p+'%');if(p>=100)unlockEnter();}
+function unlockEnter(){
+  clearInterval(lockIv);clearTimeout(denyT);denyT=0;etx.textContent=ELAB;eb.removeAttribute('aria-disabled');
+  eb.classList.remove('locked','deny');eb.classList.add('opening');setTimeout(()=>eb.classList.remove('opening'),reduce?0:750);
+}
+function denyEnter(){
+  eb.classList.remove('deny');void eb.offsetWidth;eb.classList.add('deny');etx.textContent='access denied';
+  clearTimeout(denyT);denyT=setTimeout(()=>{denyT=0;eb.classList.remove('deny');lockDraw();},650);
+}
+lockDraw();if(!reduce)lockIv=setInterval(lockDraw,70);
+
 /* decrypting: the bar runs to 100 at its own pace (never ahead of the real download) while bytes unscramble into the file name */
 const FILE='save_me.mp3',BYTES='0123456789abcdef#%?/\\|*~';
 function decrypt(){
   term[1].innerHTML='&gt; decrypting audio<span class="pbar"><i></i></span><span class="pct">00%</span>';
   const bar=term[1].querySelector('.pbar i'),pc=term[1].querySelector('.pct'),hx=term[2];
-  let shown=0,hold=0,last=performance.now();
+  let shown=0,hold=0,last=performance.now();const t0=last;
   const iv=setInterval(()=>{
     const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now;
-    const cap=loaded||failed?100:pct;
+    const cap=loaded||failed||now-t0>1700?100:pct; /* slow internet never keeps anyone waiting: the song streams instead */
     if(hold>0)hold-=dt;
-    else if(shown<cap){shown=Math.min(cap,shown+dt*(reduce?500:36)*(.3+Math.random()*1.4));if(!reduce&&shown<93&&Math.random()<.05)hold=.1+Math.random()*.3;}
+    else if(shown<cap){shown=Math.min(cap,shown+dt*(reduce?500:64)*(.3+Math.random()*1.4));if(!reduce&&shown<93&&Math.random()<.04)hold=.08+Math.random()*.2;}
     const p=Math.floor(shown),k=Math.floor(shown/100*FILE.length);
     bar.style.width=p+'%';pc.textContent=(p<10?'0':'')+p+'%';
+    lockSet(shown);
     let s='';for(let i=k;i<FILE.length;i++)s+=BYTES[(Math.random()*BYTES.length)|0];
     hx.innerHTML='  ↳ <b>'+FILE.slice(0,k)+'</b>'+s;
     if(shown>=100){
@@ -547,7 +588,7 @@ function decrypt(){
     }
   },45);
 }
-typeLine(term[0],'> connecting to imsad.lol',()=>{heart(term[0]);setTimeout(decrypt,250);});
+typeLine(term[0],'> connecting to imsad.lol',()=>{heart(term[0]);setTimeout(decrypt,120);});
 
 /* music + night ambience: fetch the song with real progress, both start on enter, both pause when the page is hidden */
 const gate=document.getElementById('gate'),enterBtn=document.getElementById('enter'),song=document.getElementById('song'),amb=document.getElementById('amb'),rainS=document.getElementById('rainS'),snd=document.getElementById('snd'),sndt=document.getElementById('sndt');
@@ -606,6 +647,7 @@ PRESS.forEach(e=>addEventListener(e,press,{passive:true}));
 ['pageshow','focus'].forEach(e=>addEventListener(e,startAmb));
 gate.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 enterBtn.addEventListener('click',()=>{
+  if(!cracked){denyEnter();return;}
   if(entered)return;entered=true;
   try{if(!reduce&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(()=>{});}catch(e){}
   gate.classList.add('burst');
