@@ -17,9 +17,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="@Credits QM | Long as you’re you ###">
 <meta name="twitter:image" content="https://imsad.lol/img/og.jpg?v=qm2">
-<link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png?v=3">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=3">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/qm-tab-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/qm-tab-32.png">
+<link rel="apple-touch-icon" href="/img/qm-touch-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -586,14 +586,16 @@ function setupViz(){
   }catch(e){actx=null;an=null;}
 }
 function pauseAll(){song.pause();amb.pause();rainS.pause();}
-/* wind and bat sounds on the front screen too: straight away if the browser allows sound, otherwise from the first touch, click or key press */
-let ambOn=false;const AMB_EV=['pointerdown','pointerup','touchend','click','keydown'];
-function startAmb(){if(ambOn)return;playRain();const p=amb.play();if(p&&p.then)p.then(()=>{ambOn=true;AMB_EV.forEach(e=>removeEventListener(e,startAmb));},()=>{});else ambOn=true;}
-startAmb();AMB_EV.forEach(e=>addEventListener(e,startAmb,{passive:true}));
-/* first real tap or key press also switches on the thunder, so storms rumble before entering too */
-const WAKE=['touchend','click','keydown'];
-function wake(){WAKE.forEach(e=>removeEventListener(e,wake));setupViz();if(actx)quiet(actx.resume());}
-WAKE.forEach(e=>addEventListener(e,wake,{passive:true}));
+/* wind and bat sounds on the front screen: they start by themselves wherever the browser allows it. taps on empty space do nothing; if the browser blocks sound, the enter button starts everything */
+let ambOn=false,ambTry=false;
+function startAmb(){
+  if(ambOn||ambTry||entered||document.hidden)return;ambTry=true;playRain();
+  const ok=()=>{ambOn=true;ambTry=false;if(entered||actx)return;
+    /* sound is allowed here, so switch the thunder on too */
+    try{const AC=window.AudioContext||window.webkitAudioContext,t=new AC();setTimeout(()=>{const run=t.state==='running';t.close();if(run&&!entered)setupViz();},400);}catch(e){}};
+  const p=amb.play();if(p&&p.then)p.then(ok,()=>{ambTry=false;});else ok();
+}
+startAmb();['load','pageshow','focus'].forEach(e=>addEventListener(e,startAmb));amb.addEventListener('canplaythrough',startAmb,{once:true});
 gate.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 enterBtn.addEventListener('click',()=>{
   if(entered)return;entered=true;
@@ -606,7 +608,7 @@ enterBtn.addEventListener('click',()=>{
   try{setupViz();if(actx)quiet(actx.resume());song.src=blob||SONG;song.volume=.6;if(!ambRouted)amb.volume=AMB_VOL;const p=song.play();const show=()=>{snd.hidden=false;setUI();};if(p&&p.then)p.then(show,show);else show();quiet(amb.play());playRain();}catch(e){}
 });
 snd.addEventListener('click',()=>{if(song.paused){userPaused=false;playAll();}else{userPaused=true;pauseAll();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();return;}if(entered){if(!userPaused)playAll();}else if(ambOn){quiet(amb.play());playRain();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseAll();return;}if(entered){if(!userPaused)playAll();}else if(ambOn){quiet(amb.play());playRain();}else startAmb();});
 addEventListener('pagehide',pauseAll);
 
 /* faces that scramble into each other under the headline */
