@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>QM | Long as you’re you ###</title>
+<title>imsad.lol | @Credits QM</title>
 <meta name="claude:search" content="A dark, edgy personal bio page. A click-here-to-enter splash shows a SWAG photo banner over falling black hacker code under a night sky with a moving moon and bats, a typed terminal intro, then the profile with black code rain behind it, dark smoke rising from the profile picture and black smoke pouring from the top of the screen. It has a glitching headline, a Discord row that copies the username and opens a server, other social links, a now-playing music button and a small view counter, like a guns.lol style bio page.">
 <meta name="theme-color" content="#08080c">
 <meta property="og:type" content="website">
@@ -17,8 +17,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="imsad.lol | @Credits QM">
 <meta name="twitter:image" content="https://imsad.lol/img/preview.jpg">
-<link rel="icon" type="image/png" sizes="64x64" href="/img/qm-tab-64.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/qm-tab-32.png">
+<link rel="icon" type="image/png" href="/img/masked-tab-icon.png">
+<link rel="shortcut icon" type="image/png" href="/img/masked-tab-icon.png">
 <link rel="apple-touch-icon" href="/img/qm-touch-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -542,7 +542,7 @@ function decrypt(){
     let s='';for(let i=k;i<FILE.length;i++)s+=BYTES[(Math.random()*BYTES.length)|0];
     hx.innerHTML='  ↳ <b>'+FILE.slice(0,k)+'</b>'+s;
     if(shown>=100){
-      clearInterval(iv);term[1].classList.add('done');cracked=true;startAmb();hx.innerHTML='  ↳ <b>'+FILE+'</b> ✓';
+      clearInterval(iv);term[1].classList.add('done');hx.innerHTML='  ↳ <b>'+FILE+'</b> ✓';
       setTimeout(()=>{term[3].className='ok';typeLine(term[3],'> access granted');},420);
     }
   },45);
@@ -590,18 +590,15 @@ function setupViz(){
   }catch(e){actx=null;an=null;}
 }
 function pauseAll(){song.pause();amb.pause();rainS.pause();}
-/* wind and bat sounds on the front screen: they start the moment the audio bar hits 100%, wherever the browser allows it (the song waits for enter). taps on empty space do nothing; if the browser blocks sound, the enter button starts everything */
-let ambOn=false,ambTry=false,cracked=false;
+/* wind and bat sounds on the front screen: they try to play the moment the page opens; if the browser blocks that, the first press anywhere (or any key) starts them. the song only starts on enter */
+let ambOn=false;const PRESS=['pointerup','touchend','click','keydown'];
 function startAmb(){
-  if(!cracked||ambOn||ambTry||entered||document.hidden)return;ambTry=true;playRain();
-  const ok=()=>{ambOn=true;ambTry=false;};
-  const p=amb.play();if(p&&p.then)p.then(ok,()=>{ambTry=false;});else ok();
+  if(ambOn||entered||document.hidden)return;playRain();
+  const ok=()=>{ambOn=true;PRESS.forEach(e=>removeEventListener(e,startAmb));};
+  const p=amb.play();if(p&&p.then)p.then(ok,()=>{});else ok();
 }
-['pageshow','focus'].forEach(e=>addEventListener(e,startAmb));
-/* a tap, click or key press before 100% makes no sound, it only gets the browser's permission so the sounds can start on time.
-   play then pause straight away inside the tap: Safari only remembers the permission this way (a muted start doesn't count there) */
-function unlock(){if(cracked||entered)return;[amb,rainS].forEach(a=>{quiet(a.play());a.pause();});}
-['touchend','click','keydown'].forEach(e=>addEventListener(e,unlock,{passive:true}));
+startAmb();['load','pageshow','focus'].forEach(e=>addEventListener(e,startAmb));amb.addEventListener('canplaythrough',startAmb,{once:true});
+PRESS.forEach(e=>addEventListener(e,startAmb,{passive:true}));
 gate.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 enterBtn.addEventListener('click',()=>{
   if(entered)return;entered=true;
