@@ -16,7 +16,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#050508}
 body{color:var(--fg);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-.sky{position:fixed;inset:0;background:linear-gradient(180deg,#141d46 0%,#0c1233 30%,#070a17 65%,#050508 100%)}
+.sky{position:fixed;inset:0;background:radial-gradient(90% 55% at 78% 8%,rgba(214,92,255,.5),transparent 70%),radial-gradient(80% 50% at 12% 38%,rgba(112,40,255,.45),transparent 72%),linear-gradient(180deg,#5a14b8 0%,#43109a 30%,#290a66 62%,#12042e 100%)}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .moon{position:fixed;top:8vh;right:10vw;width:clamp(64px,15vw,120px);aspect-ratio:1;border-radius:50%;background:#d9d7d0 url(/img/moon.jpg) center/cover;box-shadow:inset -5px -4px 12px rgba(0,0,0,.22),0 0 24px rgba(235,238,255,.34),0 0 80px rgba(190,200,255,.2);animation:float 9s ease-in-out infinite alternate}
 @keyframes float{to{transform:translate(-14px,8px)}}
@@ -65,7 +65,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,DPR=Math.min
   const cv=document.getElementById('rain'),c=cv.getContext('2d'),fs=14;let w,h,cols,ys=[],sp=[],last=0;
   function fit(){w=innerWidth;h=innerHeight;cv.width=w*DPR;cv.height=h*DPR;c.setTransform(DPR,0,0,DPR,0,0);cols=Math.ceil(w/fs);ys=[];sp=[];for(let i=0;i<cols;i++){ys.push(Math.random()*-(h/fs));sp.push(.55+Math.random()*.7);}}fit();addEventListener('resize',fit);
   (function t(n){if(n-last>55){last=n;c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.075)';c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';c.font='600 '+fs+'px "JetBrains Mono",monospace';c.textBaseline='top';c.lineWidth=2.2;c.lineJoin='round';
-    for(let i=0;i<cols;i++){const y=ys[i]*fs;if(y>-fs){const ch=CH[(Math.random()*CH.length)|0],hd=Math.random()<.1;c.strokeStyle=hd?'rgba(230,234,255,.48)':'rgba(170,178,220,.2)';c.strokeText(ch,i*fs,y);c.fillStyle='#000';c.fillText(ch,i*fs,y);}ys[i]+=sp[i];if(y>h&&Math.random()>.97)ys[i]=Math.random()*-14;}}
+    for(let i=0;i<cols;i++){const y=ys[i]*fs;if(y>-fs){const ch=CH[(Math.random()*CH.length)|0],hd=Math.random()<.1;c.fillStyle=hd?'#ffc2f2':'#ff52d2';c.fillText(ch,i*fs,y);}ys[i]+=sp[i];if(y>h&&Math.random()>.97)ys[i]=Math.random()*-14;}}
     requestAnimationFrame(t);})(0);
 })();
 }

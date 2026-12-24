@@ -10,13 +10,13 @@
 <meta property="og:site_name" content="imsad.lol">
 <meta property="og:url" content="https://imsad.lol/">
 <meta property="og:title" content="@Credits QM | Long as you’re you ###">
-<meta property="og:image" content="https://imsad.lol/img/og.jpg?v=qm2">
+<meta property="og:image" content="https://imsad.lol/img/og.jpg?v=qm3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QM, Long as you’re you ###">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="@Credits QM | Long as you’re you ###">
-<meta name="twitter:image" content="https://imsad.lol/img/og.jpg?v=qm2">
+<meta name="twitter:image" content="https://imsad.lol/img/og.jpg?v=qm3">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/qm-tab-64.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/qm-tab-32.png">
 <link rel="apple-touch-icon" href="/img/qm-touch-180.png">
@@ -46,9 +46,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 
 <style>
 .sky{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:linear-gradient(180deg,#141d46 0%,#0c1233 30%,#070a17 65%,#050508 100%)}
-/* first screen: purple night, melts back into the blue one after entering */
-.sky::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;background:radial-gradient(90% 55% at 78% 8%,rgba(214,92,255,.5),transparent 70%),radial-gradient(80% 50% at 12% 38%,rgba(112,40,255,.45),transparent 72%),linear-gradient(180deg,#5a14b8 0%,#43109a 30%,#290a66 62%,#12042e 100%)}
-.gated .sky::before{opacity:1}
+/* purple night on both screens */
+.sky::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 55% at 78% 8%,rgba(214,92,255,.5),transparent 70%),radial-gradient(80% 50% at 12% 38%,rgba(112,40,255,.45),transparent 72%),linear-gradient(180deg,#5a14b8 0%,#43109a 30%,#290a66 62%,#12042e 100%)}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%}
 /* moon: real near-side map, drifts across the sky in a slow arc (about 2.5 minutes a crossing) */
 .moon{position:fixed;z-index:0;pointer-events:none;top:clamp(72px,9vh,110px);right:9vw;width:clamp(64px,15vw,120px);aspect-ratio:1;will-change:transform}
@@ -113,7 +112,7 @@ body.bloodsky #redsky{opacity:1}
 #flash{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(120% 70% at var(--fx,50%) 0%,rgba(205,215,255,.42),rgba(150,165,255,.12) 45%,transparent 75%)}
 #smoke{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
 .vig{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(8,8,12,.75) 100%)}
-#mrain{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
+#mrain{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:2;pointer-events:none}
 #bats{position:fixed;top:0;left:0;width:100%;height:24vh;z-index:25;pointer-events:none}
 #grain{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.05;animation:gr 1s steps(5) infinite}
 @media (hover:none){#grain{animation:none}}
@@ -481,7 +480,7 @@ function rain(cv,o){
 
 /* front screen: rain + typed terminal lines */
 let entered=false;
-rain(document.getElementById('gate-rain'),{fs:15,ms:60,fade:.07,color:'rgba(0,0,0,.92)',head:'#000',stroke:'rgba(208,160,255,.3)',headStroke:'rgba(240,220,255,.65)',lw:2.2,live:()=>!entered});
+rain(document.getElementById('gate-rain'),{fs:15,ms:60,fade:.07,color:'#ff52d2',head:'#ffc2f2',stroke:'',live:()=>!entered});
 const term=document.getElementById('term').children;
 let pct=0,loaded=false,failed=false;
 function typeLine(el,text,cb){if(reduce){el.textContent=text;cb&&cb();return;}let i=0;const iv=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(iv);cb&&cb();}},30);}
@@ -790,7 +789,7 @@ requestAnimationFrame(frame);
 
 /* second screen: code rain over the whole background and thick dark smoke rising off the profile picture */
 function startMain(){
-  rain(document.getElementById('mrain'),{fs:14,ms:55,fade:.075,color:'rgba(0,0,0,.9)',head:'#000',stroke:'rgba(170,178,220,.2)',headStroke:'rgba(230,234,255,.48)',lw:2.2,react:true,live:()=>true});
+  rain(document.getElementById('mrain'),{fs:14,ms:55,fade:.075,color:'#ff52d2',head:'#ffc2f2',stroke:'',react:true,live:()=>true});
   const pc=document.getElementById('pfps'),px=pc.getContext('2d'),PS=360,CX=180,CY=209,R=56,pp=[];
   const avImg=document.querySelector('.av>img'),AR=(avImg.offsetWidth||110)/2,eqI=[...document.querySelectorAll('.eq i')],EQB=[3,10,22,44];
   let pl=performance.now(),acc=0;
@@ -1085,7 +1084,7 @@ function openPop(){
   const rows=pop.querySelectorAll('.popbox .row'),n=rows.length,sub=document.getElementById('popsub'),run=++popRun;
   rows.forEach((r,i)=>r.style.setProperty('--i',i));sub.textContent='';
   typeLine(sub,'> '+n+' site'+(n>1?'s':'')+' online');
-  rain(pop.querySelector('.poprain'),{fs:12,ms:60,fade:.08,color:'rgba(0,0,0,.9)',head:'#000',stroke:'rgba(170,178,220,.16)',headStroke:'rgba(230,234,255,.42)',lw:2,warm:22,live:()=>!pop.hidden&&run===popRun});
+  rain(pop.querySelector('.poprain'),{fs:12,ms:60,fade:.08,color:'rgba(255,82,210,.6)',head:'#ffc2f2',stroke:'',warm:22,live:()=>!pop.hidden&&run===popRun});
   pop.querySelector('.popx').focus({preventScroll:true});
 }
 function closePop(){pop.classList.remove('in');pop.classList.add('out');clearTimeout(popT);popT=setTimeout(()=>{pop.hidden=true;pop.classList.remove('out');},230);pjBtn.focus({preventScroll:true});}
