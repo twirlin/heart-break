@@ -10,16 +10,16 @@
 <meta property="og:site_name" content="imsad.lol">
 <meta property="og:url" content="https://imsad.lol/">
 <meta property="og:title" content="@Credits QM | Long as you’re you ###">
-<meta property="og:image" content="https://imsad.lol/img/og.jpg?v=qm">
+<meta property="og:image" content="https://imsad.lol/img/og.jpg?v=qm2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="QM, Long as you’re you ###">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="@Credits QM | Long as you’re you ###">
-<meta name="twitter:image" content="https://imsad.lol/img/og.jpg?v=qm">
-<link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=1">
+<meta name="twitter:image" content="https://imsad.lol/img/og.jpg?v=qm2">
+<link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -77,7 +77,7 @@ body.bloodsky #redsky{opacity:1}
 .hat .h1{left:0;top:0;width:100%}
 .hat .h2{left:59%;top:21%;width:48%;transform-origin:40% 10%;animation:dangle 3.4s ease-in-out infinite alternate}
 @keyframes dangle{0%{transform:rotate(-7deg)}100%{transform:rotate(13deg)}}
-.av .hat{width:114%;left:-19%;top:-45%;transform:rotate(-17deg)}
+.av .hat{width:104%;left:-13%;top:-59%;transform:rotate(-14deg)}
 .bwrap{position:relative;display:block;animation:bob 6s ease-in-out infinite}
 .bwrap .banner{display:block;animation:none}
 .bwrap .hat{width:clamp(96px,27vw,150px);left:-6%;top:-25%;transform:rotate(-21deg)}
@@ -219,6 +219,17 @@ button.row.ok .act{background:var(--purple);color:#fff;box-shadow:0 0 22px rgba(
 .row.og .ic{background:#1f1f25;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 0 12px rgba(0,0,0,.5)}
 .row.gh .ic{background:#000;box-shadow:0 0 14px rgba(255,255,255,.14)}
 .row .ic.og{color:#fff;font:800 8px/1 var(--sans);letter-spacing:-.02em}
+.row.xx{--c:29,155,240}
+.row.xx .ic{background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 16px rgba(29,155,240,.45)}
+.row.ig{--c:225,48,108}
+.row.ig .ic{background:radial-gradient(circle at 28% 108%,#fdc468 0 10%,#fa7e1e 30%,#d62976 58%,#962fbf 80%,#4f5bd5 100%)}
+/* x name as a barcode: straight lowercase l's packed tight */
+.bar{font-family:Helvetica,Arial,"Liberation Sans",sans-serif;font-weight:400;letter-spacing:.02em}
+.bar{white-space:nowrap}
+.row.xx .cpn,.row.ig .cpn{white-space:nowrap}
+@media (max-width:385px){.row.xx,.row.ig{gap:8px}.row.xx .hd,.row.xx .copy,.row.ig .copy{font-size:13.5px}.row.xx .cpi,.row.ig .cpi{margin-left:5px}.row.xx .vb{margin-left:4px;width:14px;height:14px}.row.xx .lab,.row.ig .lab{font-size:10px}}
+.row .vb{width:16px;height:16px;flex:none;margin-left:6px;fill:none}
+.copy.ok .vb{display:none}
 .row.tg{--c:38,165,228}
 .row.dc{--c:88,101,242}
 .row.sg{--c:58,118,240}
@@ -288,11 +299,23 @@ button.row.ok .hd{color:var(--plight)}
       <span class="pill on"><span class="dot"></span>online</span>
       <span class="pill" title="Views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="vc" aria-label="views">—</span></span>
     </div>
-    <div class="av" style="--d:1"><canvas id="pfps" width="360" height="360" aria-hidden="true"></canvas><img src="img/avatar.jpg" alt="Profile picture" width="480" height="480" draggable="false"><span class="hat" aria-hidden="true"><img class="h2" src="img/santa-tail.webp" alt="" draggable="false"><img class="h1" src="img/santa-hat.webp" alt="" draggable="false"></span></div>
+    <div class="av" style="--d:1"><canvas id="pfps" width="360" height="360" aria-hidden="true"></canvas><img src="img/avatar.jpg?v=2" alt="Profile picture" width="480" height="480" draggable="false"><span class="hat" aria-hidden="true"><img class="h2" src="img/santa-tail.webp" alt="" draggable="false"><img class="h1" src="img/santa-hat.webp" alt="" draggable="false"></span></div>
     <p class="who" style="--d:1.6">@Credits QM</p>
     <h1 style="--d:2" data-t="Long as you’re you ###">Long as you’re you <em>###</em></h1>
     <p class="bio" style="--d:3" aria-hidden="true"><span id="bio">x_X</span></p>
     <nav class="socials" style="--d:4" aria-label="Socials">
+      <div class="row xx">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></span>
+        <span class="lab">x</span>
+        <button class="copy" type="button" data-copy="@IlIIlllllIlIIlI" aria-label="Copy X username"><span class="cpn">@<span class="bar">lllllllllllllll</span></span><svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified on X"><g fill="#1d9bf0"><circle cx="18.60" cy="12.00" r="4"/><circle cx="16.67" cy="16.67" r="4"/><circle cx="12.00" cy="18.60" r="4"/><circle cx="7.33" cy="16.67" r="4"/><circle cx="5.40" cy="12.00" r="4"/><circle cx="7.33" cy="7.33" r="4"/><circle cx="12.00" cy="5.40" r="4"/><circle cx="16.67" cy="7.33" r="4"/><circle cx="12" cy="12" r="7.5"/></g><path d="M7.6 12.4l3 3 5.8-6.4" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="cpi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+        <a class="open" href="https://x.com/IlIIlllllIlIIlI" target="_blank" rel="noopener" aria-label="Open my X">open ↗</a>
+      </div>
+      <div class="row ig">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></span>
+        <span class="lab">instagram</span>
+        <button class="copy" type="button" data-copy="@iownyoulul" aria-label="Copy Instagram username @iownyoulul"><span class="cpn">@iownyoulul</span><svg class="cpi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+        <a class="open" href="https://instagram.com/iownyoulul" target="_blank" rel="noopener" aria-label="Open my Instagram">open ↗</a>
+      </div>
       <div class="row og">
         <span class="ic og" aria-hidden="true">OGUser</span>
         <span class="lab">oguser</span>
@@ -340,7 +363,7 @@ button.row.ok .hd{color:var(--plight)}
         <a class="open" href="https://github.com/twirlin" target="_blank" rel="noopener" aria-label="Open my GitHub">open ↗</a>
       </div>
       <button class="row pj" id="pj" type="button" aria-haspopup="dialog" aria-controls="proj">
-        <span class="ic"><img src="img/avatar.jpg" alt="" width="72" height="72"></span>
+        <span class="ic"><img src="img/avatar.jpg?v=2" alt="" width="72" height="72"></span>
         <span class="lab">x_X</span><span class="hd">projects</span><span class="act">view</span>
       </button>
     </nav>
@@ -581,8 +604,8 @@ function copyText(text,done){
 }
 const ICO='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',OKI='<path d="M5 12l5 5L20 7"/>';
 document.querySelectorAll('.copy[data-copy]').forEach(b=>{
-  const n=b.querySelector('.cpn'),ic=b.querySelector('.cpi'),shown=n.textContent;
-  b.addEventListener('click',()=>copyText(b.dataset.copy,()=>{b.classList.add('ok');n.textContent='copied';ic.innerHTML=OKI;clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('ok');n.textContent=shown;ic.innerHTML=ICO;},1500);}));
+  const n=b.querySelector('.cpn'),ic=b.querySelector('.cpi'),shown=n.innerHTML;
+  b.addEventListener('click',()=>copyText(b.dataset.copy,()=>{b.classList.add('ok');n.textContent='copied';ic.innerHTML=OKI;clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('ok');n.innerHTML=shown;ic.innerHTML=ICO;},1500);}));
 });
 const sg=document.getElementById('sg'),sga=document.getElementById('sga'),sgn=document.getElementById('sgn'),sgi=document.getElementById('sgi');
 sg.addEventListener('click',()=>copyText(SIGNAL,()=>{sg.classList.add('ok');sga.textContent='copied';sgn.textContent='copied';sgi.innerHTML='<path d="M5 12l5 5L20 7"/>';setTimeout(()=>{sg.classList.remove('ok');sga.textContent='copy';sgn.textContent=SIGNAL;sgi.innerHTML=ICO;},1500);}));
