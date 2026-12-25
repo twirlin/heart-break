@@ -453,6 +453,11 @@ button.row.ok .hd{color:var(--plight)}
 .term .gn{color:#f3d9ff}.term .gn b,.ghostn b{color:#ff8fe0;font-weight:700;text-shadow:0 0 10px rgba(255,82,210,.7)}
 .ghostn{margin:18px 0 0;min-height:1.3em;font:500 12px/1.3 var(--mono);letter-spacing:.04em;color:#cfc4e6;text-shadow:0 0 6px var(--ink)}
 .who.jp{color:#ffc2f2;text-shadow:-2px 0 rgba(255,82,210,.9),2px 0 rgba(61,255,124,.7)}
+/* copy timer */
+.copy,.hd.cp{position:relative}
+.cool::after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ff52d2,#c77dff);box-shadow:0 0 8px rgba(255,82,210,.9);transform-origin:left;animation:cooldown 2s linear forwards;pointer-events:none}
+.hd.cp.cool::after{left:0;bottom:-7px}
+@keyframes cooldown{to{transform:scaleX(0)}}
 /* ### drips wet ink */
 h1 em{position:relative;display:inline-block}
 .ink{position:absolute;top:71%;width:3px;height:0;border-radius:0 0 3px 3px;background:#000;box-shadow:0 0 1px rgba(255,255,255,.9),0 0 5px rgba(255,255,255,.4);pointer-events:none}
@@ -742,12 +747,14 @@ function copyText(text,done){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();
 }
 const ICO='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',OKI='<path d="M5 12l5 5L20 7"/>';
+/* 2 second wait before the same name can be copied again, with a line draining under it */
+function cool(b){if(b.classList.contains('cool'))return false;b.classList.add('cool');setTimeout(()=>b.classList.remove('cool'),2000);return true;}
 document.querySelectorAll('.copy[data-copy]').forEach(b=>{
   const n=b.querySelector('.cpn'),ic=b.querySelector('.cpi'),shown=n.innerHTML;
-  b.addEventListener('click',()=>copyText(b.dataset.copy,()=>{if(window.batBurst)batBurst(b);b.classList.add('ok');n.textContent='copied';ic.innerHTML=OKI;clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('ok');n.innerHTML=shown;ic.innerHTML=ICO;},1500);}));
+  b.addEventListener('click',()=>cool(b)&&copyText(b.dataset.copy,()=>{if(window.batBurst)batBurst(b);b.classList.add('ok');n.textContent='copied';ic.innerHTML=OKI;clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('ok');n.innerHTML=shown;ic.innerHTML=ICO;},2000);}));
 });
 const sg=document.getElementById('sg'),sga=document.getElementById('sga'),sgn=document.getElementById('sgn'),sgi=document.getElementById('sgi');
-sg.addEventListener('click',()=>copyText(SIGNAL,()=>{if(window.batBurst)batBurst(sg.querySelector('.cp'));sg.classList.add('ok');sga.textContent='copied';sgn.textContent='copied';sgi.innerHTML='<path d="M5 12l5 5L20 7"/>';setTimeout(()=>{sg.classList.remove('ok');sga.textContent='copy';sgn.textContent=SIGNAL;sgi.innerHTML=ICO;},1500);}));
+sg.addEventListener('click',()=>cool(sg.querySelector('.cp'))&&copyText(SIGNAL,()=>{if(window.batBurst)batBurst(sg.querySelector('.cp'));sg.classList.add('ok');sga.textContent='copied';sgn.textContent='copied';sgi.innerHTML='<path d="M5 12l5 5L20 7"/>';setTimeout(()=>{sg.classList.remove('ok');sga.textContent='copy';sgn.textContent=SIGNAL;sgi.innerHTML=ICO;},2000);}));
 
 /* smoke puffs: wispy fractal-noise textures that fade out at their edges (dense ones for thick smoke) */
 function puff(rgb,seed,dense){
