@@ -5,7 +5,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const sb=CFG.client||createClient(CFG.url,CFG.key,{auth:{storageKey:'hb_auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="9" rx="2.4"/></svg>',BUB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/></svg>';
-const SAY={chars:'use a-z, 0-9, _ and . only, 15 max',dots:'no .. and no . at the start or end',password:'password needs 8 characters or more',reserved:'that name is reserved',blocked:'you are banned, so you cannot make a new account',many:'too many accounts made here today',taken:'that name is already taken',failed:'something broke, try again','owner only':'only the owner can do that','admin only':'you are not an admin','is admin':'they are an admin, take admin off them first','is owner':'that is the owner','is banned':'they are banned, unban them first',nobody:'nobody has that name',one:'you already made an account here, log in',login:'log in first',banned:'you are banned from this chat',links:'no links in here',slow:'slow down a second',long:'too long, 200 max',empty:''};
+const SAY={chars:'use a-z, 0-9, _ and . only, 15 max',dots:'no .. and no . at the start or end',password:'password needs 8 characters or more',reserved:'that name is reserved',blocked:'you are banned, so you cannot make a new account',many:'too many accounts made here today',taken:'that name is already taken',failed:'something broke, try again','owner only':'only the owner can do that','admin only':'you are not an admin','is admin':'they are an admin, take admin off them first','is owner':'that is the owner','is banned':'they are banned, unban them first',already:'they are already banned',nobody:'nobody has that name',one:'you already made an account here, log in',login:'log in first',banned:'you are banned from this chat',links:'no links in here',slow:'slow down a second',long:'too long, 200 max',empty:''};
 const say=e=>{const m=String(e&&e.message||e||'');return m in SAY?SAY[m]:/could not find the function/i.test(m)?'that command is not switched on yet':/invalid login|credentials/i.test(m)?'wrong username or password':/rate|too many/i.test(m)?'too many tries, wait a bit':'cannot reach the chat, try again';};
 const PUB={Authorization:'Bearer '+CFG.key};
 let dev=ls('hb_dev');if(!dev){dev=crypto.randomUUID();ls('hb_dev',dev);}
@@ -43,7 +43,7 @@ F.addEventListener('submit',async e=>{
   go.disabled=true;go.textContent='decrypting…';
   try{
     if(mode==='register'){
-      const {data,error}=await sb.functions.invoke('register',{headers:PUB,body:{username:u,password:p,device:dev,ghost:HB.ghost?HB.ghost():0,key:u==='qm'?ls('hb_me')||'':''}});
+      const {data,error}=await sb.functions.invoke('register',{headers:PUB,body:{username:u,password:p,device:dev,key:u==='qm'?ls('hb_me')||'':''}});
       if(error)throw 'offline';if(data&&data.error)throw data.error;ls('hb_made','1');
     }
     const {data:si,error}=await sb.auth.signInWithPassword({email:mail(u),password:p});if(error)throw error;if(si&&si.session)sb.functions.invoke('register',{headers:PUB,body:{mode:'seen',device:dev,token:si.session.access_token}}).catch(()=>{});
@@ -83,7 +83,7 @@ function empty(){let e=$('.none',list);if(seen.size){if(e)e.remove();}else if(!e
 /* only the admin login gets these, and the database checks it again */
 function sure(b,t,fn){let a=0;b.onclick=async()=>{if(!a){a=1;b.textContent='sure?';setTimeout(()=>{if(a===1){a=0;b.textContent=t;}},2500);return;}a=2;b.disabled=true;const {error}=await fn();if(error){flash(say(error));b.disabled=false;}a=0;b.textContent=t;};}
 function tools(r,m){r._m=m;const o=$('.gx2',r);if(o)o.remove();if(!me||!me.is_admin)return;const t=el('div','gx2'),d=el('button','','delete');d.type='button';d.onclick=async()=>{d.disabled=true;const {error}=await sb.rpc('delete_message',{p_id:m.id});if(error){d.disabled=false;flash(say(error));}else drop(m.id);};t.append(d);
-  if(!m.is_admin&&!m.banned){const b=el('button','ban','ban');b.type='button';sure(b,'ban',async()=>{const x=await sb.rpc('set_ban',{p_username:m.username,p_ban:true});if(!x.error){await load();tell();flash('@'+m.username+' is banned');}return x;});t.append(b);}r.append(t);}
+  if(!m.is_admin&&!m.banned){const b=el('button','ban','ban');b.type='button';sure(b,'ban',async()=>{const x=await sb.rpc('set_ban',{p_username:m.username,p_ban:true});if(!x.error){await load();tell();flash('@'+m.username+' is banned, name freed');}return x;});t.append(b);}r.append(t);}
 $('.bans',box).onclick=async()=>{
   const old=$('.banl',box);if(old){old.remove();return;}const {data,error}=await sb.rpc('list_banned');if(error){flash(say(error));return;}
   const l=el('div','banl');l.append(el('b','',data.length?'banned':'nobody is banned'));data.forEach(x=>{const r=el('div','','@'+x.username),b=el('button','','unban');b.type='button';b.onclick=async()=>{const {error}=await sb.rpc('set_ban',{p_username:x.username,p_ban:false});if(error)flash(say(error));else{r.remove();await load();tell();}};r.append(b);l.append(r);});$('.gcin',box).append(l);
@@ -115,15 +115,15 @@ async function command(c){
   if(!term)setTerm(true);const [cmd,...a]=c.replace(/^\/+/,'').trim().toLowerCase().split(/\s+/),who=(a[0]||'').replace(/^@/,'');
   if(!cmd)return;out('$ /'+cmd+(who?' '+who:''),'cmd');
   const names=async(f,none)=>{const {data,error}=await sb.rpc(f);if(error){out(say(error),'bad');return;}if(!data.length)out(none);data.forEach(u=>out('@'+u.username,'nm'));};
-  const act=async(f,v,done)=>{if(!who){out('add a name, like /'+cmd+' dog','bad');return;}const {error}=await sb.rpc(f,v);if(error){out(say(error),'bad');return;}out(done,'good');await load();tell();};
+  const act=async(f,v,done)=>{if(!who){out('add a name, like /'+cmd+' dog','bad');return;}const {data,error}=await sb.rpc(f,v);if(error){out(say(error),'bad');return;}out(typeof done==='function'?done(data):done,'good');await load();tell();};
   if(cmd==='commands'||cmd==='command'||cmd==='help'){HELP.forEach(h=>{if(!h[2]||me.is_owner)out(h[0].padEnd(15)+h[1]);});}
   else if(cmd==='users')await names('list_users','nobody yet');
   else if(cmd==='admins')await names('list_admins','no admins');
   else if(cmd==='banned')await names('list_banned','nobody is banned');
   else if(cmd==='admin')await act('set_admin',{p_username:who,p_on:true},'@'+who+' is now an admin');
   else if(cmd==='unadmin')await act('set_admin',{p_username:who,p_on:false},'@'+who+' is not an admin any more');
-  else if(cmd==='ban')await act('set_ban',{p_username:who,p_ban:true},'@'+who+' is banned');
-  else if(cmd==='unban')await act('set_ban',{p_username:who,p_ban:false},'@'+who+' is unbanned');
+  else if(cmd==='ban')await act('set_ban',{p_username:who,p_ban:true},'@'+who+' is banned, the name is free again');
+  else if(cmd==='unban')await act('set_ban',{p_username:who,p_ban:false},n=>'@'+(n||who)+' is unbanned'+(n&&n!==who?' (somebody took @'+who+')':''));
   else if(cmd==='clear')wipe();
   else if(cmd==='chat')setTerm(false);
   else out('no command called /'+cmd.slice(0,20)+', type /commands','bad');
@@ -147,7 +147,7 @@ async function load(){
   const {data,error}=await sb.from('messages').select('id,user_id,username,ghost,is_admin,banned,body,created_at').order('id',{ascending:false}).limit(60);
   if(error){status('offline');clearTimeout(loadT);loadT=setTimeout(load,8000);return;}
   const ids=new Set(data.map(m=>m.id)),lo=data.length?data[data.length-1].id:0;for(const id of [...seen.keys()])if(id>=lo&&!ids.has(id))drop(id);
-  data.reverse().forEach(m=>{const r=seen.get(m.id);if(!r)add(m,false);else if(!!r._m.banned!==!!m.banned||r._m.is_admin!==m.is_admin||r._m.ghost!==m.ghost){r.remove();seen.delete(m.id);add(m,false);}});empty();
+  data.reverse().forEach(m=>{const r=seen.get(m.id);if(!r)add(m,false);else if(!!r._m.banned!==!!m.banned||r._m.is_admin!==m.is_admin||r._m.ghost!==m.ghost||r._m.username!==m.username){r.remove();seen.delete(m.id);add(m,false);}});empty();
 }
 /* after a ban, everybody's box checks again what it is allowed to show */
 let syncT=0;const tell=()=>{if(ch)ch.send({type:'broadcast',event:'sync',payload:{}});},resync=()=>{if(!syncT)syncT=setTimeout(()=>{syncT=0;if(ses)who(ses);else load();},300+Math.random()*1500);};
@@ -165,7 +165,7 @@ let ses=null,whoT=0;
 async function who(session){
   if(!session){me=null;try{localStorage.removeItem('hb_prof');}catch(e){}if(HB.members)HB.members(null);drawMe();return;}
   const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(ses!==session&&ses&&ses.user.id!==session.user.id)return;
-  if(error){const k=keep();me=me||(k&&k.id===session.user.id?k:null);clearTimeout(whoT);whoT=setTimeout(()=>{if(ses)who(ses);},5000);}else{me=data||null;if(me)ls('hb_prof',JSON.stringify(me));}if(me&&me.is_owner&&HB.own)HB.own();drawMe();
+  if(error){const k=keep();me=me||(k&&k.id===session.user.id?k:null);clearTimeout(whoT);whoT=setTimeout(()=>{if(ses)who(ses);},5000);}else{me=data||null;if(me)ls('hb_prof',JSON.stringify(me));}if(me&&me.was)me.username=me.was;if(me&&me.ghost&&HB.own)HB.own(me.ghost);drawMe();
   if(HB.members){const id=me&&me.id,l=me?await sb.from('member_links').select('slot,shown,copy,url'):{data:null};if(!me||me.id===id)HB.members(me&&!me.banned?l.data:null);}
 }
 sb.auth.onAuthStateChange((e,s)=>{if(e==='INITIAL_SESSION'||e==='SIGNED_IN'||e==='SIGNED_OUT')setTimeout(()=>{ses=s;if(e==='SIGNED_IN'&&me&&s&&me.id===s.user.id)return;who(s);},0);});

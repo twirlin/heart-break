@@ -1533,10 +1533,10 @@ function memberRows(d){
     if(!r.hidden)return;b.dataset.copy=x.copy;n.textContent=x.shown;a.href=x.url;r.style.animationDelay=(k++*.12)+'s';r.classList.add('memin');r.hidden=false;
   });
 }
-window.HB={members:memberRows,ghost:()=>ghostNo,own:()=>{if(ghostNo===1)return;ghostNo=1;ghostNew=false;try{localStorage.setItem('hb_ghost','1');}catch(e){}ghostSay();},rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
+window.HB={members:memberRows,ghost:()=>ghostNo,own:(n=1)=>{if(ghostNo===n)return;ghostNo=n;ghostNew=false;try{localStorage.setItem('hb_ghost',n);}catch(e){}ghostSay();},rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
 /* public key: safe in the page, the database rules decide what it can do */
 window.HB_CHAT=window.HB_CHAT||{url:'https://klpjvrfcmlexieifpiwr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscGp2cmZjbWxleGllaWZwaXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTgxNzgsImV4cCI6MjExMzczNDE3OH0.4Oee0tA9gCGzGbSIjS6VKMz70JMEkzpsqIlf7SGqaOo'};
-if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=7';document.body.appendChild(c);}
+if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=8';document.body.appendChild(c);}
 }
 </script>
 </body>

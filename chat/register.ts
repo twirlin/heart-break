@@ -19,7 +19,7 @@ async function alertOwner(u: string, g: number) {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(8000),
       headers: { authorization: "Bearer " + key.trim(), "content-type": "application/json" },
-      body: JSON.stringify({ from: "imsad.lol <onboarding@resend.dev>", to: [to.trim()], subject: "@" + u + " just joined imsad.lol", text: "@" + u + " just made an account on imsad.lol\n\n" + (g ? "ghost #" + g + "\n" : "") + when + "\naccounts so far: " + (count ?? "?") + "\n\nhttps://imsad.lol" }),
+      body: JSON.stringify({ from: "imsad.lol <onboarding@resend.dev>", to: [to.trim()], subject: "@" + u + " just joined imsad.lol", text: "@" + u + " just made an account on imsad.lol\n\n" + (g ? "ghost #" + g + "\n" : "") + "users joined - " + (count ?? "?") + "\n\nhttps://imsad.lol\n\n" + when }),
     });
     if (!r.ok) console.error("sign up email not sent", r.status);
   } catch (e) { console.error("sign up email not sent", (e as Error)?.name); }
@@ -57,11 +57,11 @@ Deno.serve(async (req) => {
   if (taken) return out("taken");
   const { data, error } = await db.auth.admin.createUser({ email: mail(u), password: p, email_confirm: true });
   if (error || !data.user) return out(/registered|exists/i.test(error?.message ?? "") ? "taken" : /password/i.test(error?.message ?? "") ? "password" : "failed");
-  let g = Math.floor(Number(b.ghost)); g = owner ? 1 : g > 1 && g < 1e7 ? g : 0;
-  const { error: e2 } = await db.from("profiles").insert({ id: data.user.id, username: u, ghost: g || null, is_admin: owner });
+  // the database gives the ghost number: the order people joined
+  const { data: made, error: e2 } = await db.from("profiles").insert({ id: data.user.id, username: u }).select("ghost").single();
   if (e2) { await db.auth.admin.deleteUser(data.user.id); return out("taken"); }
   await mark(data.user.id, ip, dev);
   if (!owner) await db.from("signups").insert({ ip_hash: ip });
-  if (!owner) { const job = alertOwner(u, g), rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job; }
+  if (!owner) { const job = alertOwner(u, made?.ghost ?? 0), rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job; }
   return out(null);
 });

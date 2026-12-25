@@ -11,8 +11,14 @@ create unique index if not exists profiles_username_key on public.profiles(lower
 drop index if exists public.profiles_one_admin;
 alter table public.profiles add column if not exists is_owner boolean not null default false;
 create unique index if not exists profiles_one_owner on public.profiles((true)) where is_owner;
+-- ghost numbers go by the order people joined: the owner is #1, then 2, 3, 4...
 create or replace function public.plain_signup() returns trigger language plpgsql set search_path = '' as $$
-begin new.is_admin := false; new.is_owner := false; new.banned := false; if new.ghost = 1 then new.ghost := null; end if; return new; end $$;
+begin
+  perform pg_advisory_xact_lock(716001);
+  new.is_admin := false; new.is_owner := false; new.banned := false; new.was := null;
+  select greatest(coalesce(max(p.ghost), 1), 1) + 1 into new.ghost from public.profiles p;
+  return new;
+end $$;
 drop trigger if exists plain_signup on public.profiles;
 create trigger plain_signup before insert on public.profiles for each row execute function public.plain_signup();
 create table if not exists public.messages(
@@ -24,6 +30,14 @@ create table if not exists public.messages(
 -- messages from banned people stay, but only the admin can see them
 alter table public.messages add column if not exists banned boolean not null default false;
 create index if not exists messages_user on public.messages(user_id, created_at desc);
+-- "was" is the name somebody had before a ban freed it. The first time this runs it also puts everybody's ghost number in joining order
+do $$ begin
+  if not exists(select 1 from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='was') then
+    alter table public.profiles add column was text;
+    update public.profiles p set ghost = o.n from (select id, row_number() over (order by is_owner desc, created_at) n from public.profiles) o where o.id = p.id;
+    update public.messages m set ghost = p.ghost from public.profiles p where p.id = m.user_id;
+  end if;
+end $$;
 create table if not exists public.signups(ip_hash text not null, at timestamptz not null default now());
 -- where each account was made (scrambled, never the real address) so a ban also stops new accounts
 create table if not exists public.marks(user_id uuid not null references public.profiles(id) on delete cascade, kind text not null check (kind in ('ip','dev')), mark text not null, primary key(user_id, kind, mark));
@@ -79,19 +93,50 @@ create or replace function public.require_owner() returns void language plpgsql 
 begin if not public.am_owner() then raise exception 'owner only'; end if; end $$;
 create or replace function public.delete_message(p_id bigint) returns void language plpgsql security definer set search_path = '' as $$
 begin perform public.require_admin(); if not public.am_owner() and exists(select 1 from public.messages m join public.profiles p on p.id = m.user_id where m.id = p_id and p.is_owner) then raise exception 'owner only'; end if; delete from public.messages where id = p_id; end $$;
-create or replace function public.set_ban(p_username text, p_ban boolean) returns void language plpgsql security definer set search_path = '' as $$
-declare u uuid;
+-- moves an account's login to another name
+create or replace function public.move_login(p_id uuid, p_mail text) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  update auth.users set email = p_mail where id = p_id;
+  update auth.identities set identity_data = identity_data || jsonb_build_object('email', p_mail) where user_id = p_id and provider = 'email';
+end $$;
+revoke execute on function public.move_login(uuid,text) from public, anon, authenticated;
+-- a ban frees the name straight away for somebody else. An unban gives it back, or the nearest free one if it has gone, and says which
+do $$ begin
+  if exists(select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'set_ban' and p.prorettype = 'void'::regtype)
+  then drop function public.set_ban(text, boolean); end if; end $$;
+create or replace function public.set_ban(p_username text, p_ban boolean) returns text language plpgsql security definer set search_path = '' as $$
+declare t public.profiles; nm text; k int := 1;
 begin
   perform public.require_admin();
-  update public.profiles set banned = p_ban where lower(username) = lower(p_username) and not is_admin returning id into u;
-  if u is null and exists(select 1 from public.profiles where lower(username) = lower(p_username)) then raise exception 'is admin'; end if;
-  if u is null then raise exception 'nobody'; end if;
-  update public.messages set banned = p_ban where user_id = u;
+  if p_ban then
+    select * into t from public.profiles where lower(username) = lower(p_username) for update;
+    if t.id is null then
+      if exists(select 1 from public.profiles where banned and was = lower(p_username)) then raise exception 'already'; end if;
+      raise exception 'nobody';
+    end if;
+    if t.is_admin then raise exception 'is admin'; end if;
+    if t.was is null then
+      update public.profiles set banned = true, was = t.username, username = 'x_' || substr(md5(t.id::text), 1, 13) where id = t.id;
+      perform public.move_login(t.id, 'banned-' || t.id || '@users.imsad.lol');
+    end if;
+    update public.messages set banned = true where user_id = t.id;
+    return t.username;
+  end if;
+  select * into t from public.profiles where banned and coalesce(was, username) = lower(p_username) order by created_at desc limit 1 for update;
+  if t.id is null then raise exception 'nobody'; end if;
+  nm := coalesce(t.was, t.username);
+  while exists(select 1 from public.profiles where username = nm and id <> t.id) loop
+    k := k + 1; nm := left(t.was, 15 - char_length(k::text)) || k;
+  end loop;
+  update public.profiles set banned = false, was = null, username = nm where id = t.id;
+  perform public.move_login(t.id, 'u' || encode(convert_to(nm, 'UTF8'), 'hex') || '@users.imsad.lol');
+  update public.messages set banned = false, username = nm where user_id = t.id;
+  return nm;
 end $$;
 create or replace function public.list_banned() returns table(username text) language plpgsql security definer set search_path = '' as $$
-begin perform public.require_admin(); return query select p.username from public.profiles p where p.banned order by p.username; end $$;
+begin perform public.require_admin(); return query select coalesce(p.was, p.username) from public.profiles p where p.banned order by 1; end $$;
 create or replace function public.list_users() returns table(username text) language plpgsql security definer set search_path = '' as $$
-begin perform public.require_owner(); return query select p.username from public.profiles p order by p.created_at; end $$;
+begin perform public.require_owner(); return query select p.username from public.profiles p where not p.banned order by p.created_at; end $$;
 create or replace function public.list_admins() returns table(username text) language plpgsql security definer set search_path = '' as $$
 begin perform public.require_admin(); return query select p.username from public.profiles p where p.is_admin order by p.is_owner desc, p.created_at; end $$;
 create or replace function public.set_admin(p_username text, p_on boolean) returns void language plpgsql security definer set search_path = '' as $$
