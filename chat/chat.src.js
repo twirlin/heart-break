@@ -3,13 +3,16 @@ const CFG=window.HB_CHAT||{},HB=window.HB||{},$=(s,r=document)=>r.querySelector(
 const mail=u=>'u'+[...new TextEncoder().encode(u)].map(x=>x.toString(16).padStart(2,'0')).join('')+'@users.imsad.lol';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-const sb=CFG.client||createClient(CFG.url,CFG.key,{auth:{storageKey:'hb_auth',detectSessionInUrl:false}});
+const sb=CFG.client||createClient(CFG.url,CFG.key,{auth:{storageKey:'hb_auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="9" rx="2.4"/></svg>',BUB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/></svg>';
 const SAY={chars:'use a-z, 0-9, _ and . only, 15 max',dots:'no .. and no . at the start or end',password:'password needs 8 characters or more',reserved:'that name is reserved',blocked:'you are banned, so you cannot make a new account',many:'too many accounts made here today',taken:'that name is already taken',failed:'something broke, try again','owner only':'only the owner can do that','admin only':'you are not an admin','is admin':'they are an admin, take admin off them first','is owner':'that is the owner','is banned':'they are banned, unban them first',nobody:'nobody has that name',one:'you already made an account here, log in',login:'log in first',banned:'you are banned from this chat',links:'no links in here',slow:'slow down a second',long:'too long, 200 max',empty:''};
 const say=e=>{const m=String(e&&e.message||e||'');return m in SAY?SAY[m]:/could not find the function/i.test(m)?'that command is not switched on yet':/invalid login|credentials/i.test(m)?'wrong username or password':/rate|too many/i.test(m)?'too many tries, wait a bit':'cannot reach the chat, try again';};
 const PUB={Authorization:'Bearer '+CFG.key};
 let dev=ls('hb_dev');if(!dev){dev=crypto.randomUUID();ls('hb_dev',dev);}
 let me=null;
+/* logged in until they log out: the account is remembered in the browser, so closing the site or a bad connection never logs anyone out */
+const keep=()=>{try{return JSON.parse(ls('hb_prof')||'null');}catch(e){return null;}};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
 
 /* ---------- top right: register, login, and the account once you're in ---------- */
 const slot=$('#acct');
@@ -52,7 +55,7 @@ F.addEventListener('submit',async e=>{
 /* ---------- the chat box ---------- */
 const btn=el('button','');btn.id='gcb';btn.type='button';btn.innerHTML=BUB+'<span>ghost chat</span><b hidden></b>';
 const box=el('section','');box.id='gc';box.setAttribute('aria-label','Ghost chat');box.hidden=true;
-box.innerHTML='<div class="gcin"><canvas class="poprain" aria-hidden="true"></canvas><header><div><b class="gct" data-t="ghost chat">ghost chat</b><span class="gcs"><i></i><span>connecting</span></span></div><button class="tbtn" type="button" hidden aria-label="Open the admin terminal">&gt;_</button><button class="bans" type="button" hidden>banned</button><button class="popx" type="button" aria-label="Close chat">✕</button></header><div class="gcl" role="log" aria-live="polite" tabindex="0"></div><div class="gct2" hidden role="log" aria-label="Admin terminal" tabindex="0"><div class="gctl"></div></div><button class="down" type="button" hidden>new messages ↓</button><p class="gce" role="alert"></p><form class="gcf"><i>&gt;</i><input maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="say something" aria-label="Message"><button type="submit" aria-label="Send">send</button></form><button class="gck" type="button">'+LOCK+'<span>login or register to type</span></button></div>';
+box.innerHTML='<div class="gcin"><canvas class="poprain" aria-hidden="true"></canvas><header><div><b class="gct" data-t="ghost chat">ghost chat</b><span class="gcs"><i></i><span>connecting</span></span></div><button class="tbtn" type="button" hidden aria-label="Open the admin terminal">&gt;_</button><button class="bans" type="button" hidden>banned</button><button class="popx" type="button" aria-label="Close chat">✕</button></header><div class="gcl" role="log" aria-live="polite" tabindex="0"></div><div class="gct2" hidden role="log" aria-label="Admin terminal" tabindex="0"><div class="gctl"></div></div><div class="gcc" hidden role="group" aria-label="Commands"></div><button class="down" type="button" hidden>new messages ↓</button><p class="gce" role="alert"></p><form class="gcf"><i>&gt;</i><input maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="say something" aria-label="Message"><button type="submit" aria-label="Send">send</button></form><button class="gck" type="button">'+LOCK+'<span>login or register to type</span></button></div>';
 document.body.append(btn,box);
 if(HB.snow)HB.snow(box,20);if(HB.lights)HB.lights(box,20,6);
 const list=$('.gcl',box),gf=$('.gcf',box),gi=$('input',gf),gerr=$('.gce',box),seen=new Map();let open=false,unread=0,crun=0,entered=document.body.classList.contains('in'),errT=0;
@@ -99,21 +102,21 @@ function toggle(o,quiet){
 /* the admin terminal: anything starting with / opens it, and nothing typed in it is ever posted */
 const T=$('.gct2',box),TL=$('.gctl',box);let term=false,hist=[],hi=0,tq=Promise.resolve();
 function setTerm(o){
-  term=!!(o&&me&&me.is_admin);box.classList.toggle('term',term);T.hidden=!term;list.hidden=term;const b=$('.tbtn',box);b.classList.toggle('on',term);b.setAttribute('aria-pressed',term);b.setAttribute('aria-label',term?'Back to chat':'Open the admin terminal');
-  $('.gcf i',box).textContent=term?'$':'>';$('.down',box).hidden=true;if(me)gi.placeholder=me.banned?SAY.banned:term?'/help':'say something';
-  if(term){if(!TL.childElementCount){out('imsad.lol admin terminal','hi');out('logged in as @'+me.username+(me.is_owner?', the owner':', admin'));out('only you see this. type /help');}T.scrollTop=T.scrollHeight;}else toEnd();
+  term=!!(o&&me&&me.is_admin);box.classList.toggle('term',term);T.hidden=!term;list.hidden=term;chips();const b=$('.tbtn',box);b.classList.toggle('on',term);b.setAttribute('aria-pressed',term);b.setAttribute('aria-label',term?'Back to chat':'Open the admin terminal');
+  $('.gcf i',box).textContent=term?'$':'>';$('.down',box).hidden=true;if(me)gi.placeholder=me.banned?SAY.banned:term?'type a command':'say something';
+  if(term){if(!TL.childElementCount){out('imsad.lol admin terminal','hi');out('logged in as @'+me.username+(me.is_owner?', the owner':', admin'));out('only you see this. type /commands or press one below');}T.scrollTop=T.scrollHeight;}else toEnd();
 }
 let gen=0;
 function out(t,c){const g=gen;tq=tq.then(()=>new Promise(r=>{if(g!==gen){r();return;}const p=el('p',c||'');TL.append(p);while(TL.childElementCount>300)TL.firstElementChild.remove();if(reduce){p.textContent=t;T.scrollTop=T.scrollHeight;r();return;}let k=0;const s=Math.max(1,Math.ceil(t.length/5)),iv=setInterval(()=>{if(g!==gen){clearInterval(iv);p.remove();r();return;}k+=s;p.textContent=t.slice(0,k);T.scrollTop=T.scrollHeight;if(k>=t.length){clearInterval(iv);r();}},14);}));}
 const wipe=()=>{gen++;tq=Promise.resolve();TL.textContent='';};
-const HELP=[['/users','everyone who registered',1],['/admin name','make someone an admin',1],['/unadmin name','take admin off someone',1],['/admins','who the admins are'],['/ban name','ban someone'],['/unban name','let them back in'],['/banned','who is banned'],['/clear','clear this terminal'],['/chat','back to the chat']];
+const HELP=[['/commands','show all of these'],['/users','everyone who registered',1],['/admin name','make someone an admin',1],['/unadmin name','take admin off someone',1],['/admins','who the admins are'],['/ban name','ban someone'],['/unban name','let them back in'],['/banned','who is banned'],['/clear','clear this terminal'],['/chat','back to the chat']];
 async function command(c){
   if(!me.is_admin){flash('only admins can use commands');return;}
   if(!term)setTerm(true);const [cmd,...a]=c.replace(/^\/+/,'').trim().toLowerCase().split(/\s+/),who=(a[0]||'').replace(/^@/,'');
   if(!cmd)return;out('$ /'+cmd+(who?' '+who:''),'cmd');
   const names=async(f,none)=>{const {data,error}=await sb.rpc(f);if(error){out(say(error),'bad');return;}if(!data.length)out(none);data.forEach(u=>out('@'+u.username,'nm'));};
   const act=async(f,v,done)=>{if(!who){out('add a name, like /'+cmd+' dog','bad');return;}const {error}=await sb.rpc(f,v);if(error){out(say(error),'bad');return;}out(done,'good');await load();tell();};
-  if(cmd==='help'){HELP.forEach(h=>{if(!h[2]||me.is_owner)out(h[0].padEnd(15)+h[1]);});}
+  if(cmd==='commands'||cmd==='command'||cmd==='help'){HELP.forEach(h=>{if(!h[2]||me.is_owner)out(h[0].padEnd(15)+h[1]);});}
   else if(cmd==='users')await names('list_users','nobody yet');
   else if(cmd==='admins')await names('list_admins','no admins');
   else if(cmd==='banned')await names('list_banned','nobody is banned');
@@ -123,8 +126,10 @@ async function command(c){
   else if(cmd==='unban')await act('set_ban',{p_username:who,p_ban:false},'@'+who+' is unbanned');
   else if(cmd==='clear')wipe();
   else if(cmd==='chat')setTerm(false);
-  else out('no command called /'+cmd.slice(0,20)+', type /help','bad');
+  else out('no command called /'+cmd.slice(0,20)+', type /commands','bad');
 }
+/* every command as a button under the terminal: ones that need a name go into the typing box, the rest run straight away */
+function chips(){const w=$('.gcc',box);w.hidden=!term;if(!term)return;w.textContent='';HELP.forEach(h=>{if(h[2]&&!me.is_owner)return;const [c,n]=h[0].split(' '),b=el('button','',c);b.type='button';b.title=h[1];b.onclick=()=>{if(n){gi.value=c+' ';gi.focus();}else command(c);};w.append(b);});}
 $('.tbtn',box).onclick=()=>{setTerm(!term);if(matchMedia('(hover:hover)').matches)gi.focus();};
 gi.addEventListener('keydown',e=>{if(!term||e.key!=='ArrowUp'&&e.key!=='ArrowDown'||!hist.length)return;e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(e.key==='ArrowUp'?-1:1)));gi.value=hist[hi]||'';});
 let cool=0;
@@ -156,14 +161,15 @@ function join(){
     .on('presence',{event:'sync'},()=>{const n=Math.max(1,Object.keys(ch.presenceState()).length);status(n+' on the site now');})
     .subscribe(s=>{live=s==='SUBSCRIBED';if(live){status('live');ch.track({at:Date.now()});load();}else if(s!=='CLOSED')status('reconnecting');});
 }
-let ses=null;
+let ses=null,whoT=0;
 async function who(session){
-  if(!session){me=null;if(HB.members)HB.members(null);drawMe();return;}
-  const {data}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();me=data||null;if(me&&me.is_owner===undefined)me.is_owner=me.is_admin;if(me&&me.is_owner&&HB.own)HB.own();drawMe();
+  if(!session){me=null;try{localStorage.removeItem('hb_prof');}catch(e){}if(HB.members)HB.members(null);drawMe();return;}
+  const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(ses!==session&&ses&&ses.user.id!==session.user.id)return;
+  if(error){const k=keep();me=me||(k&&k.id===session.user.id?k:null);clearTimeout(whoT);whoT=setTimeout(()=>{if(ses)who(ses);},5000);}else{me=data||null;if(me)ls('hb_prof',JSON.stringify(me));}if(me&&me.is_owner&&HB.own)HB.own();drawMe();
   if(HB.members){const id=me&&me.id,l=me?await sb.from('member_links').select('slot,shown,copy,url'):{data:null};if(!me||me.id===id)HB.members(me&&!me.banned?l.data:null);}
 }
 sb.auth.onAuthStateChange((e,s)=>{if(e==='INITIAL_SESSION'||e==='SIGNED_IN'||e==='SIGNED_OUT')setTimeout(()=>{ses=s;if(e==='SIGNED_IN'&&me&&s&&me.id===s.user.id)return;who(s);},0);});
-drawAcct();empty();gf.hidden=true;
+if(ls('hb_auth')){me=keep();drawAcct();me=null;}else drawAcct();empty();gf.hidden=true;
 function start(){document.body.classList.add('gcon');join();const p=ls('hb_chat');if(p==='1'&&innerWidth>=700||p===null&&innerWidth>=1240)setTimeout(()=>toggle(true,true),1500);}
 if(entered)start();else addEventListener('hb-enter',start,{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('in'))load();});

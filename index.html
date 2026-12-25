@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>imsad.lol | @Credits QM</title>
+<title>imsad.lol | @Credits felon</title>
 <meta name="claude:search" content="A dark, edgy personal bio page. A click-here-to-enter splash shows a SWAG photo banner over falling black hacker code under a night sky with a moving moon and bats, a typed terminal intro, then the profile with black code rain behind it, dark smoke rising from the profile picture and black smoke pouring from the top of the screen. It has a glitching headline, a Discord row that copies the username and opens a server, other social links, a now-playing music button and a small view counter, like a guns.lol style bio page.">
 <meta name="theme-color" content="#08080c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="imsad.lol">
 <meta property="og:url" content="https://imsad.lol/">
-<meta property="og:title" content="imsad.lol | @Credits QM">
+<meta property="og:title" content="imsad.lol | @Credits felon">
 <meta property="og:image" content="https://imsad.lol/img/preview.jpg">
 <meta property="og:image:width" content="1199">
 <meta property="og:image:height" content="856">
-<meta property="og:image:alt" content="QM">
+<meta property="og:image:alt" content="felon">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="imsad.lol | @Credits QM">
+<meta name="twitter:title" content="imsad.lol | @Credits felon">
 <meta name="twitter:image" content="https://imsad.lol/img/preview.jpg">
 <link rel="icon" type="image/png" href="/img/masked-tab-icon.png">
 <link rel="shortcut icon" type="image/png" href="/img/masked-tab-icon.png">
@@ -350,7 +350,7 @@ button.row.ok .hd{color:var(--plight)}
       <div class="topr"><div id="acct"></div><span class="pill" title="Views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="vc" aria-label="views">—</span></span></div>
     </div>
     <div class="av" style="--d:1"><canvas id="pfps" width="360" height="360" aria-hidden="true"></canvas><img src="img/avatar.jpg?v=2" alt="Profile picture" width="480" height="480" draggable="false"><span class="hat" aria-hidden="true"><img class="h2" src="img/santa-tail.webp" alt="" draggable="false"><img class="h1" src="img/santa-hat.webp" alt="" draggable="false"></span></div>
-    <p class="who" style="--d:1.6">@Credits QM</p>
+    <p class="who" style="--d:1.6">@Credits felon</p>
     <h1 style="--d:2" data-t="Long as you’re you ###">Long as you’re you <em>###</em></h1>
     <p class="bio" style="--d:3" aria-hidden="true"><span id="bio">x_X</span></p>
     <p class="nye" style="--d:3.4" hidden></p>
@@ -481,6 +481,10 @@ h1 em{position:relative;display:inline-block}
 .gm.isb p{color:#a99fb8}
 .gh em,.who2 b{box-shadow:0 0 12px rgba(255,82,210,.85)}
 /* the admin terminal */
+.gcc{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 9px}.gcc[hidden]{display:none!important}
+.gcc button{border:1px solid rgba(61,255,124,.42);border-radius:8px;background:rgba(0,14,6,.85);color:#7dffa9;font:600 11px/1 var(--mono);padding:7px 8px;cursor:pointer}.gcc button:hover{background:#3dff7c;color:#03140a}
+@media (hover:none){.gcc button{padding:10px 9px}}
+#gc.term .gct2{margin-bottom:9px}
 .tbtn{border:1px solid rgba(61,255,124,.5);border-radius:9px;background:rgba(0,0,0,.45);color:#3dff7c;font:700 12px/1 var(--mono);padding:8px 9px;cursor:pointer}.tbtn.on{background:#3dff7c;color:#03140a;box-shadow:0 0 16px rgba(61,255,124,.55)}
 .gct2{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:10px 12px;padding:11px 12px;border-radius:12px;border:1px solid rgba(61,255,124,.35);background:rgba(0,6,3,.9);box-shadow:inset 0 0 34px rgba(61,255,124,.1);outline:none;scrollbar-width:thin;scrollbar-color:rgba(61,255,124,.4) transparent}
 .gctl p{margin:0;font:500 12.5px/1.6 var(--mono);color:#a6e9bd;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.gctl .cmd{margin-top:7px;color:#fff}.gctl .hi,.gctl .good{color:#3dff7c;text-shadow:0 0 9px rgba(61,255,124,.6)}.gctl .nm{color:#ff8fe0}.gctl .bad{color:#ff8ea0}
@@ -710,7 +714,7 @@ function decrypt(){
     }
   },45);
 }
-/* ghost numbers: every new visitor gets the next number from the real view counter and keeps it on that browser. #1 is QM: the owner link proves it (only its fingerprint is in here) */
+/* ghost numbers: every new visitor gets the next number from the real view counter and keeps it on that browser. #1 is felon: the owner link proves it (only its fingerprint is in here) */
 let ghostNo=0,ghostOld=false,ghostNew=false;
 try{ghostNo=+localStorage.getItem('hb_ghost')||0;ghostOld=localStorage.getItem('hb_seen2')==='1';}catch(e){}
 if(TP.has('ghost')){ghostNo=+TP.get('ghost')||0;ghostOld=!TP.has('new');}
@@ -1221,7 +1225,7 @@ if(XMAS&&!reduce)(function(){
     const cl=+d.cloud_cover||0,fog=k===45||k===48;
     document.getElementById('stars').style.opacity=(1-cl/100*.6).toFixed(2);
     document.getElementById('fogfx').style.opacity=fog?1:cl>85?.3:0;
-    document.documentElement.dataset.wx=k;if(location.search.includes('noview'))document.title='QM | weather code '+k+', cloud '+cl+'%, wind '+wind;
+    document.documentElement.dataset.wx=k;if(location.search.includes('noview'))document.title='felon | weather code '+k+', cloud '+cl+'%, wind '+wind;
     if(entered?!userPaused:ambOn)playRain();
   }
   const KEY='hb_wx',J=u=>Promise.race([fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();}),new Promise((_,no)=>setTimeout(no,5000))]);
@@ -1378,7 +1382,7 @@ if(!reduce)(function(){
 
 /* ---------- name slips into Japanese for a split second ---------- */
 if(!reduce)(function(){
-  const el=document.querySelector('.who'),T=el.textContent,J=['@クレジット QM','@影のQM 夜','@クレジツト幽霊'];
+  const el=document.querySelector('.who'),T=el.textContent,J=['@クレジット felon','@影のfelon 夜','@クレジツト幽霊'];
   el.style.whiteSpace='nowrap';
   (function go(){setTimeout(()=>{
     if(!entered||document.hidden){go();return;}
@@ -1485,7 +1489,7 @@ function memberRows(d){
 window.HB={members:memberRows,ghost:()=>ghostNo,own:()=>{if(ghostNo===1)return;ghostNo=1;ghostNew=false;try{localStorage.setItem('hb_ghost','1');}catch(e){}ghostSay();},rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
 /* public key: safe in the page, the database rules decide what it can do */
 window.HB_CHAT=window.HB_CHAT||{url:'https://klpjvrfcmlexieifpiwr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscGp2cmZjbWxleGllaWZwaXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTgxNzgsImV4cCI6MjExMzczNDE3OH0.4Oee0tA9gCGzGbSIjS6VKMz70JMEkzpsqIlf7SGqaOo'};
-if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=6';document.body.appendChild(c);}
+if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=7';document.body.appendChild(c);}
 }
 </script>
 </body>
