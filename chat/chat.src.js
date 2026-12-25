@@ -7,6 +7,7 @@ const sb=CFG.client||createClient(CFG.url,CFG.key,{auth:{storageKey:'hb_auth',de
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="9" rx="2.4"/></svg>',BUB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/></svg>';
 const SAY={chars:'use a-z, 0-9, _ and . only, 15 max',dots:'no .. and no . at the start or end',password:'password needs 8 characters or more',reserved:'that name is reserved',blocked:'you are banned, so you cannot make a new account',many:'too many accounts made here today',taken:'that name is already taken',failed:'something broke, try again',one:'you already made an account here, log in',login:'log in first',banned:'you are banned from this chat',links:'no links in here',slow:'slow down a second',long:'too long, 200 max',empty:''};
 const say=e=>{const m=String(e&&e.message||e||'');return m in SAY?SAY[m]:/invalid login|credentials/i.test(m)?'wrong username or password':/rate|too many/i.test(m)?'too many tries, wait a bit':'cannot reach the chat, try again';};
+const PUB={Authorization:'Bearer '+CFG.key};
 let dev=ls('hb_dev');if(!dev){dev=crypto.randomUUID();ls('hb_dev',dev);}
 let me=null;
 
@@ -39,10 +40,10 @@ F.addEventListener('submit',async e=>{
   go.disabled=true;go.textContent='decrypting…';
   try{
     if(mode==='register'){
-      const {data,error}=await sb.functions.invoke('register',{body:{username:u,password:p,device:dev,ghost:HB.ghost?HB.ghost():0,key:u==='qm'?ls('hb_me')||'':''}});
+      const {data,error}=await sb.functions.invoke('register',{headers:PUB,body:{username:u,password:p,device:dev,ghost:HB.ghost?HB.ghost():0,key:u==='qm'?ls('hb_me')||'':''}});
       if(error)throw 'offline';if(data&&data.error)throw data.error;ls('hb_made','1');
     }
-    const {error}=await sb.auth.signInWithPassword({email:mail(u),password:p});if(error)throw error;sb.functions.invoke('register',{body:{mode:'seen',device:dev}}).catch(()=>{});
+    const {data:si,error}=await sb.auth.signInWithPassword({email:mail(u),password:p});if(error)throw error;if(si&&si.session)sb.functions.invoke('register',{headers:PUB,body:{mode:'seen',device:dev,token:si.session.access_token}}).catch(()=>{});
     F.password.value='';closeAuth();if(!open)toggle(true);
   }catch(x){err.textContent=say(x);const b=$('.popbox',auth);if(!reduce)b.animate([{transform:'none'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:260});}
   go.disabled=false;go.textContent=mode==='login'?'log in':'register';

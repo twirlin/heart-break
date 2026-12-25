@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
   const dv = String(b.device ?? "").slice(0, 80), dev = dv ? await hex(salt + "dev:" + dv) : "";
   // log in calls this too, so a ban follows the devices and connections an account really uses
   if (b.mode === "seen") {
-    const { data: w } = await db.auth.getUser((req.headers.get("authorization") ?? "").replace("Bearer ", ""));
+    const { data: w } = await db.auth.getUser(String(b.token ?? ""));
     if (w?.user) await mark(w.user.id, ip, dev);
     return out(null);
   }
