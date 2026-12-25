@@ -60,6 +60,12 @@ document.body.append(btn,box);
 if(HB.snow)HB.snow(box,20);if(HB.lights)HB.lights(box,20,6);
 const list=$('.gcl',box),gf=$('.gcf',box),gi=$('input',gf),gerr=$('.gce',box),seen=new Map();let open=false,unread=0,crun=0,entered=document.body.classList.contains('in'),errT=0;
 const flash=t=>{gerr.textContent=t;clearTimeout(errT);errT=setTimeout(()=>gerr.textContent='',3500);};
+/* scrolling over the chat stays in the chat: the page behind never moves */
+const scroller=t=>{for(let e=t;e&&e!==box;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e;return null;};
+const mainList=()=>[...box.querySelectorAll('.gct2,.gcl')].find(e=>e.offsetParent);
+box.addEventListener('wheel',e=>{if(e.ctrlKey)return;const s=scroller(e.target);if(s&&(e.deltaY<0?s.scrollTop>0:s.scrollTop+s.clientHeight<s.scrollHeight-1))return;e.preventDefault();if(!s){const l=mainList();if(l)l.scrollTop+=e.deltaY*(e.deltaMode===1?16:1);}},{passive:false});
+let ty=0;box.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
+box.addEventListener('touchmove',e=>{if(e.touches.length>1||e.target.closest('input,textarea'))return;const y=e.touches[0].clientY,d=ty-y,s=scroller(e.target);ty=y;if(!s||(d<0?s.scrollTop<=0:s.scrollTop+s.clientHeight>=s.scrollHeight-1)){if(e.cancelable)e.preventDefault();}},{passive:false});
 const atEnd=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60,toEnd=()=>{list.scrollTop=list.scrollHeight;$('.down',box).hidden=true;};
 const GL='#%&$@!?/|<>*+=~^アカサタナ夜鬼夢';
 function decrypt(n,t){if(reduce){n.textContent=t;return;}const c=[...t],N=Math.min(16,6+c.length/4);let k=0;const iv=setInterval(()=>{k++;const d=k/N*c.length;n.textContent=c.map((x,i)=>i<d||x===' '?x:GL[Math.random()*GL.length|0]).join('');if(k>=N){clearInterval(iv);n.textContent=t;}},32);}

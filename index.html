@@ -638,7 +638,7 @@ const WX={rain:0,snow:XMAS?1:0,storm:0,slant:.17};
 const DPR=Math.min(1.5,devicePixelRatio||1),TP=new URLSearchParams(location.search.includes('noview')?location.search:'');
 
 /* settings */
-const SONG='save_me.mp3',TITLE='save me';
+const SONG='felon.mp3',TITLE='felon';
 const DISCORD='juliawolf',SIGNAL='swag.10';
 let actx=null,an=null,fd=null,beat=0;
 
@@ -744,7 +744,7 @@ function denyEnter(){
 lockDraw();if(!reduce)lockIv=setInterval(lockDraw,70);
 
 /* decrypting: the bar runs to 100 at its own pace (never ahead of the real download) while bytes unscramble into the file name */
-const FILE='save_me.mp3',BYTES='0123456789abcdef#%?/\\|*~';
+const FILE='felon.mp3',BYTES='0123456789abcdef#%?/\\|*~';
 function decrypt(){
   term[1].innerHTML='&gt; decrypting audio<span class="pbar"><i></i></span><span class="pct">00%</span>';
   const bar=term[1].querySelector('.pbar i'),pc=term[1].querySelector('.pct'),hx=term[2];
@@ -1553,7 +1553,7 @@ function memberRows(d){
 window.HB={members:memberRows,ghost:()=>ghostNo,own:(n=1)=>{if(ghostNo===n)return;ghostNo=n;ghostNew=false;try{localStorage.setItem('hb_ghost',n);}catch(e){}ghostSay();},rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
 /* public key: safe in the page, the database rules decide what it can do */
 window.HB_CHAT=window.HB_CHAT||{url:'https://klpjvrfcmlexieifpiwr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscGp2cmZjbWxleGllaWZwaXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTgxNzgsImV4cCI6MjExMzczNDE3OH0.4Oee0tA9gCGzGbSIjS6VKMz70JMEkzpsqIlf7SGqaOo'};
-if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=9';document.body.appendChild(c);}
+if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=10';document.body.appendChild(c);}
 }
 </script>
 </body>
