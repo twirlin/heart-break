@@ -9,6 +9,21 @@ const mail = (u: string) => "u" + [...new TextEncoder().encode(u)].map((x) => x.
 const RES = new Set(["qm","admin","administrator","support","official","owner","mod","mods","moderator","staff","system","help","root","security","imsad","imsadlol","creditsqm","credits","ghost","ghost1","bot","server","null","undefined","everyone","here","discord","telegram","realqm","theqm","qmadmin","qmofficial"]);
 const plain = (u: string) => u.replace(/[._]/g, "").replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t");
 const mark = (id: string, ip: string, dev: string) => db.from("marks").upsert([{ user_id: id, kind: "ip", mark: ip }, ...(dev ? [{ user_id: id, kind: "dev", mark: dev }] : [])], { ignoreDuplicates: true });
+// emails the owner when somebody signs up. Both values live in Supabase secrets, never in here, and a failed email never stops a sign up
+async function alertOwner(u: string, g: number) {
+  const key = Deno.env.get("RESEND_API_KEY"), to = Deno.env.get("ALERT_EMAIL");
+  if (!key || !to) return;
+  try {
+    const { count } = await db.from("profiles").select("*", { count: "exact", head: true });
+    const when = new Date().toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST", signal: AbortSignal.timeout(8000),
+      headers: { authorization: "Bearer " + key.trim(), "content-type": "application/json" },
+      body: JSON.stringify({ from: "imsad.lol <onboarding@resend.dev>", to: [to.trim()], subject: "@" + u + " just joined imsad.lol", text: "@" + u + " just made an account on imsad.lol\n\n" + (g ? "ghost #" + g + "\n" : "") + when + "\naccounts so far: " + (count ?? "?") + "\n\nhttps://imsad.lol" }),
+    });
+    if (!r.ok) console.error("sign up email not sent", r.status);
+  } catch (e) { console.error("sign up email not sent", (e as Error)?.name); }
+}
 Deno.serve(async (req) => {
   const o = req.headers.get("origin") ?? "";
   const h = { "access-control-allow-origin": ORIGINS.includes(o) ? o : ORIGINS[0], "access-control-allow-headers": "authorization, x-client-info, apikey, content-type", "access-control-allow-methods": "POST, OPTIONS", "vary": "origin", "content-type": "application/json" };
@@ -47,5 +62,6 @@ Deno.serve(async (req) => {
   if (e2) { await db.auth.admin.deleteUser(data.user.id); return out("taken"); }
   await mark(data.user.id, ip, dev);
   if (!owner) await db.from("signups").insert({ ip_hash: ip });
+  if (!owner) { const job = alertOwner(u, g), rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(job); else await job; }
   return out(null);
 });
