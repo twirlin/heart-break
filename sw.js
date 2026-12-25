@@ -1,7 +1,7 @@
 /* imsad.lol app mode: always tries the network first so changes show up straight away,
    and falls back to the last saved copy when offline. */
-const CACHE = 'imsad-v21';
-const CORE = ['/', '/img/avatar.jpg?v=2', '/img/swag.jpg', '/img/bg.jpg', '/img/moon.jpg', '/img/moon-blood.jpg', '/img/santa-hat.webp', '/img/santa-tail.webp', '/img/masked-tab-icon.png'];
+const CACHE = 'imsad-v22';
+const CORE = ['/', '/img/avatar.jpg?v=2', '/img/swag.jpg', '/img/bg.jpg', '/img/moon.jpg', '/img/moon-blood.jpg', '/img/santa-hat.webp', '/img/santa-tail.webp', '/img/felon-tab.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
