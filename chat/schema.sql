@@ -7,7 +7,14 @@ create table if not exists public.profiles(
   banned boolean not null default false,
   created_at timestamptz not null default now());
 create unique index if not exists profiles_username_key on public.profiles(lower(username));
-create unique index if not exists profiles_one_admin on public.profiles((true)) where is_admin;
+-- one owner (QM), and as many admins as the owner picks
+drop index if exists public.profiles_one_admin;
+alter table public.profiles add column if not exists is_owner boolean not null default false;
+create unique index if not exists profiles_one_owner on public.profiles((true)) where is_owner;
+create or replace function public.plain_signup() returns trigger language plpgsql set search_path = '' as $$
+begin new.is_admin := false; new.is_owner := false; new.banned := false; if new.ghost = 1 then new.ghost := null; end if; return new; end $$;
+drop trigger if exists plain_signup on public.profiles;
+create trigger plain_signup before insert on public.profiles for each row execute function public.plain_signup();
 create table if not exists public.messages(
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -30,12 +37,16 @@ revoke all on public.profiles, public.messages, public.signups, public.marks fro
 grant select on public.messages to anon, authenticated;
 grant select on public.profiles to authenticated;
 grant all on public.profiles, public.messages, public.signups, public.marks to service_role;
+create or replace function public.am_owner() returns boolean language sql stable security definer set search_path = '' as $$
+  select exists(select 1 from public.profiles where id = auth.uid() and is_owner) $$;
+revoke execute on function public.am_owner() from public;
+grant execute on function public.am_owner() to anon, authenticated;
 create or replace function public.am_admin() returns boolean language sql stable security definer set search_path = '' as $$
   select exists(select 1 from public.profiles where id = auth.uid() and is_admin) $$;
 revoke execute on function public.am_admin() from public;
 grant execute on function public.am_admin() to anon, authenticated;
 drop policy if exists "read chat" on public.messages;
-create policy "read chat" on public.messages for select to anon, authenticated using (not banned or (select public.am_admin()));
+create policy "read chat" on public.messages for select to anon, authenticated using (not banned or (select public.am_owner()));
 drop policy if exists "read own profile" on public.profiles;
 create policy "read own profile" on public.profiles for select to authenticated using (id = (select auth.uid()));
 
@@ -64,20 +75,38 @@ revoke execute on function public.is_blocked(text,text) from public, anon, authe
 grant execute on function public.is_blocked(text,text) to service_role;
 create or replace function public.require_admin() returns void language plpgsql security definer set search_path = '' as $$
 begin if not exists(select 1 from public.profiles where id = auth.uid() and is_admin) then raise exception 'admin only'; end if; end $$;
+create or replace function public.require_owner() returns void language plpgsql security definer set search_path = '' as $$
+begin if not public.am_owner() then raise exception 'owner only'; end if; end $$;
 create or replace function public.delete_message(p_id bigint) returns void language plpgsql security definer set search_path = '' as $$
-begin perform public.require_admin(); delete from public.messages where id = p_id; end $$;
+begin perform public.require_admin(); if not public.am_owner() and exists(select 1 from public.messages m join public.profiles p on p.id = m.user_id where m.id = p_id and p.is_owner) then raise exception 'owner only'; end if; delete from public.messages where id = p_id; end $$;
 create or replace function public.set_ban(p_username text, p_ban boolean) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid;
 begin
   perform public.require_admin();
   update public.profiles set banned = p_ban where lower(username) = lower(p_username) and not is_admin returning id into u;
+  if u is null and exists(select 1 from public.profiles where lower(username) = lower(p_username)) then raise exception 'is admin'; end if;
   if u is null then raise exception 'nobody'; end if;
   update public.messages set banned = p_ban where user_id = u;
 end $$;
 create or replace function public.list_banned() returns table(username text) language plpgsql security definer set search_path = '' as $$
 begin perform public.require_admin(); return query select p.username from public.profiles p where p.banned order by p.username; end $$;
 create or replace function public.list_users() returns table(username text) language plpgsql security definer set search_path = '' as $$
-begin perform public.require_admin(); return query select p.username from public.profiles p order by p.created_at; end $$;
+begin perform public.require_owner(); return query select p.username from public.profiles p order by p.created_at; end $$;
+create or replace function public.list_admins() returns table(username text) language plpgsql security definer set search_path = '' as $$
+begin perform public.require_admin(); return query select p.username from public.profiles p where p.is_admin order by p.is_owner desc, p.created_at; end $$;
+create or replace function public.set_admin(p_username text, p_on boolean) returns void language plpgsql security definer set search_path = '' as $$
+declare t public.profiles;
+begin
+  perform public.require_owner();
+  select * into t from public.profiles where lower(username) = lower(p_username) for update;
+  if t.id is null then raise exception 'nobody'; end if;
+  if t.is_owner then raise exception 'is owner'; end if;
+  if t.banned and p_on then raise exception 'is banned'; end if;
+  update public.profiles set is_admin = p_on where id = t.id;
+  update public.messages set is_admin = p_on where user_id = t.id;
+end $$;
+revoke execute on function public.list_admins(), public.set_admin(text,boolean), public.require_owner() from public, anon;
+grant execute on function public.list_admins(), public.set_admin(text,boolean) to authenticated;
 revoke execute on function public.list_users() from public, anon;
 grant execute on function public.list_users() to authenticated;
 revoke execute on function public.send_message(text), public.require_admin(), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() from public, anon;
