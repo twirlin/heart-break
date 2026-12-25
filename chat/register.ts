@@ -1,7 +1,8 @@
 // imsad.lol: make an account with just a username and password
 import { createClient } from "npm:@supabase/supabase-js@2";
 const OWNER = "6f54647b37cc7629b62c99fef1e5636ada6745abcf421e23f960d7d2b7536c7c";
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default;
+const db = createClient(Deno.env.get("SUPABASE_URL")!, KEY, { auth: { persistSession: false } });
 const ORIGINS = ["https://imsad.lol", "https://www.imsad.lol"];
 const hex = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, "0")).join("");
 const mail = (u: string) => "u" + [...new TextEncoder().encode(u)].map((x) => x.toString(16).padStart(2, "0")).join("") + "@users.imsad.lol";
@@ -15,7 +16,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
   if (req.method !== "POST") return out("bad", 405);
   let b: any; try { b = await req.json(); } catch { return out("bad"); }
-  const salt = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const salt = KEY;
   const ip = await hex(salt + "ip:" + (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim());
   const dv = String(b.device ?? "").slice(0, 80), dev = dv ? await hex(salt + "dev:" + dv) : "";
   // log in calls this too, so a ban follows the devices and connections an account really uses
