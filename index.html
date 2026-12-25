@@ -631,14 +631,17 @@ let ghostNo=0,ghostOld=false,ghostNew=false;
 try{ghostNo=+localStorage.getItem('hb_ghost')||0;ghostOld=localStorage.getItem('hb_seen2')==='1';}catch(e){}
 if(TP.has('ghost')){ghostNo=+TP.get('ghost')||0;ghostOld=!TP.has('new');}
 const GTEST=TP.has('new');
-const BACK=!GTEST&&(ghostNo>0||ghostOld),OWNKEY=(location.hash.match(/^#me=([\w-]+)$/)||[])[1];
-if(OWNKEY&&crypto.subtle)crypto.subtle.digest('SHA-256',new TextEncoder().encode(OWNKEY)).then(b=>{
+const BACK=!GTEST&&(ghostNo>0||ghostOld),ownKey=()=>(location.hash.match(/^#me=([\w-]+)$/)||[])[1],OWNKEY=ownKey();
+const claim=(k,done)=>{if(k&&crypto.subtle)crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)).then(b=>{
   if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')!=='6f54647b37cc7629b62c99fef1e5636ada6745abcf421e23f960d7d2b7536c7c')return;
-  ghostNo=1;try{localStorage.setItem('hb_ghost','1');localStorage.setItem('hb_seen2','1');}catch(e){}history.replaceState(null,'',location.pathname+location.search);ghostSay();
-}).catch(()=>{});
+  ghostNo=1;try{localStorage.setItem('hb_ghost','1');localStorage.setItem('hb_seen2','1');}catch(e){}history.replaceState(null,'',location.pathname+location.search);done();
+}).catch(()=>{});};
+claim(OWNKEY,()=>ghostSay());
+/* the owner link pasted into a tab that already has the site open only changes the address, so start fresh */
+addEventListener('hashchange',()=>claim(ownKey(),()=>location.reload()));
 let ghostReady=false;
 function ghostSay(){
-  const t=ghostNo?(BACK&&!ghostNew?'welcome back, ':'you are ')+'ghost <b>#'+ghostNo.toLocaleString('en-GB')+'</b>':BACK?'welcome back, early ghost':'';
+  const t=ghostNo?(BACK&&!ghostNew?'welcome back, ':'you are ')+'ghost <b>#'+ghostNo.toLocaleString('en-GB')+'</b>':BACK?'welcome back':'';
   document.getElementById('ghostn').innerHTML=t;
   if(!ghostReady||!t)return;const g=term[4];if(g.dataset.t===t)return;g.dataset.t=t;typeLine(g,'> '+t.replace(/<[^>]+>/g,''),()=>{g.innerHTML='&gt; '+t;});
 }
@@ -1204,9 +1207,17 @@ try{const o=localStorage.getItem('hb_vc');if(o)vc.textContent=o;}catch(e){}
     const v=parseInt(j&&j.value,10);if(!(v>=0)){again();return;}
     vc.textContent=v.toLocaleString('en-GB');
     try{localStorage.setItem('hb_vc',vc.textContent);if(!seen){localStorage.setItem('hb_seen2','1');if(!ghostNo){ghostNo=v;ghostNew=true;localStorage.setItem('hb_ghost',v);}}}catch(e){}
-    ghostSay();
+    if(BACK&&!ghostNo&&!OWNKEY&&!location.search.includes('noview'))setTimeout(early,1200,0);else ghostSay();
   }).catch(()=>{if(seen)again();});
 })(0);
+/* people who came before numbers existed (the first 133 views) get #2 to #133, in the order they come back */
+function early(n){
+  const again=()=>{if(n<5)setTimeout(early,1300*(n+1)+Math.random()*900,n+1);else ghostSay();};
+  fetch(CAPI+'hit/imsad.lol/early').then(r=>r.json()).then(j=>{
+    const v=parseInt(j&&j.value,10);if(!(v>0)){again();return;}
+    if(!ghostNo&&v<133){ghostNo=v+1;try{localStorage.setItem('hb_ghost',ghostNo);}catch(e){}}ghostSay();
+  }).catch(()=>ghostSay());
+}
 
 /* ---------- frost: creeps in from the edges while it's snowing, the mouse (or a finger) wipes it off, then it slowly grows back ---------- */
 (function(){
