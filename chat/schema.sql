@@ -1,0 +1,77 @@
+-- imsad.lol ghost chat
+create table if not exists public.profiles(
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text not null check (username ~ '^[a-z0-9_.]{1,15}$' and username !~ '(^\.|\.$|\.\.)'),
+  ghost int,
+  is_admin boolean not null default false,
+  banned boolean not null default false,
+  created_at timestamptz not null default now());
+create unique index if not exists profiles_username_key on public.profiles(lower(username));
+create unique index if not exists profiles_one_admin on public.profiles((true)) where is_admin;
+create table if not exists public.messages(
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  username text not null, ghost int, is_admin boolean not null default false,
+  body text not null check (char_length(body) between 1 and 200),
+  created_at timestamptz not null default now());
+create index if not exists messages_user on public.messages(user_id, created_at desc);
+create table if not exists public.signups(ip_hash text not null, at timestamptz not null default now());
+-- where each account was made (scrambled, never the real address) so a ban also stops new accounts
+create table if not exists public.marks(user_id uuid not null references public.profiles(id) on delete cascade, kind text not null check (kind in ('ip','dev')), mark text not null, primary key(user_id, kind, mark));
+create index if not exists marks_mark on public.marks(kind, mark);
+create index if not exists signups_ip on public.signups(ip_hash, at desc);
+alter table public.profiles enable row level security;
+alter table public.messages enable row level security;
+alter table public.signups enable row level security;
+alter table public.marks enable row level security;
+revoke all on public.profiles, public.messages, public.signups, public.marks from anon, authenticated;
+grant select on public.messages to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant all on public.profiles, public.messages, public.signups, public.marks to service_role;
+drop policy if exists "read chat" on public.messages;
+create policy "read chat" on public.messages for select to anon, authenticated using (true);
+drop policy if exists "read own profile" on public.profiles;
+create policy "read own profile" on public.profiles for select to authenticated using (id = (select auth.uid()));
+
+create or replace function public.send_message(p_body text) returns bigint language plpgsql security definer set search_path = '' as $$
+declare me public.profiles; t text; new_id bigint;
+begin
+  select * into me from public.profiles where id = auth.uid() for update;
+  if me.id is null then raise exception 'login'; end if;
+  if me.banned then raise exception 'banned'; end if;
+  t := btrim(regexp_replace(coalesce(p_body,''), '[[:cntrl:][:space:]]+', ' ', 'g'));
+  if t = '' then raise exception 'empty'; end if;
+  if char_length(t) > 200 then raise exception 'long'; end if;
+  if not me.is_admin then
+    if t ~* '(https?:|www\.|discord\.gg|t\.me/|[a-z0-9-]+\.(com|net|org|gg|io|ru|xyz|lol|me|co|link|shop|tk)([/ ]|$))' then raise exception 'links'; end if;
+    if exists(select 1 from public.messages where user_id = me.id and created_at > now() - interval '3 seconds') then raise exception 'slow'; end if;
+    if (select count(*) from public.messages where user_id = me.id and created_at > now() - interval '1 minute') >= 12 then raise exception 'slow'; end if;
+  end if;
+  insert into public.messages(user_id, username, ghost, is_admin, body) values (me.id, me.username, me.ghost, me.is_admin, t) returning id into new_id;
+  if new_id % 50 = 0 then delete from public.messages where id <= new_id - 1000; end if;
+  return new_id;
+end $$;
+-- true when somebody banned was made on this device or connection
+create or replace function public.is_blocked(p_ip text, p_dev text) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists(select 1 from public.marks m join public.profiles p on p.id = m.user_id where p.banned and ((m.kind = 'ip' and m.mark = p_ip) or (m.kind = 'dev' and m.mark = p_dev and p_dev <> ''))) $$;
+revoke execute on function public.is_blocked(text,text) from public, anon, authenticated;
+grant execute on function public.is_blocked(text,text) to service_role;
+create or replace function public.require_admin() returns void language plpgsql security definer set search_path = '' as $$
+begin if not exists(select 1 from public.profiles where id = auth.uid() and is_admin) then raise exception 'admin only'; end if; end $$;
+create or replace function public.delete_message(p_id bigint) returns void language plpgsql security definer set search_path = '' as $$
+begin perform public.require_admin(); delete from public.messages where id = p_id; end $$;
+create or replace function public.set_ban(p_username text, p_ban boolean) returns void language plpgsql security definer set search_path = '' as $$
+declare u uuid;
+begin
+  perform public.require_admin();
+  update public.profiles set banned = p_ban where lower(username) = lower(p_username) and not is_admin returning id into u;
+  if u is null then raise exception 'nobody'; end if;
+  if p_ban then delete from public.messages where user_id = u; end if;
+end $$;
+create or replace function public.list_banned() returns table(username text) language plpgsql security definer set search_path = '' as $$
+begin perform public.require_admin(); return query select p.username from public.profiles p where p.banned order by p.username; end $$;
+revoke execute on function public.send_message(text), public.require_admin(), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() from public, anon;
+grant execute on function public.send_message(text), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() to authenticated;
+do $$ begin
+  if exists(select 1 from pg_publication where pubname='supabase_realtime') and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='messages')
+  then alter publication supabase_realtime add table public.messages; end if; end $$;
