@@ -67,24 +67,26 @@ function add(m,live){
   const d=new Date(m.created_at);h.append(el('time','',d.toLocaleString([],Date.now()-d>72e6?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'})));
   r.append(h,b);r.dataset.u=m.username;seen.set(m.id,r);
   let nx=null;for(const x of list.children)if(+x.dataset.id>m.id){nx=x;break;}r.dataset.id=m.id;list.insertBefore(r,nx);
-  if(live){r.classList.add('new');decrypt(b,m.body);}else b.textContent=m.body;tools(r,m);
+  if(live){r.classList.add('new');decrypt(b,m.body);}else b.textContent=m.body;tools(r,m);mark(r);
   while(list.children.length>200){const f=list.firstElementChild;seen.delete(+f.dataset.id);f.remove();}
   if(stick||me&&m.user_id===me.id)toEnd();else if(live)$('.down',box).hidden=false;
   if(live&&!open){unread++;const u=$('b',btn);u.textContent=unread>99?'99+':unread;u.hidden=false;btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');}
   empty();
 }
+/* red (banned) bubble, only the admin ever gets sent these */
+function mark(r){const h=$('.gh',r),o=$('.bnd',h),on=!!r._m.banned;r.classList.toggle('isb',on);if(on&&!o)h.insertBefore(el('i','bnd','(banned)'),h.children[1]||null);else if(!on&&o)o.remove();}
 function drop(id){const r=seen.get(+id);if(!r)return;seen.delete(+id);r.classList.add('gone');setTimeout(()=>{r.remove();empty();},reduce?0:320);}
 function empty(){let e=$('.none',list);if(seen.size){if(e)e.remove();}else if(!e){list.append(el('div','none','> nobody has said anything yet'));}}
 /* only the admin login gets these, and the database checks it again */
 function sure(b,t,fn){let a=0;b.onclick=async()=>{if(!a){a=1;b.textContent='sure?';setTimeout(()=>{if(a===1){a=0;b.textContent=t;}},2500);return;}a=2;b.disabled=true;const {error}=await fn();if(error){flash(say(error));b.disabled=false;}a=0;b.textContent=t;};}
 function tools(r,m){r._m=m;const o=$('.gx2',r);if(o)o.remove();if(!me||!me.is_admin)return;const t=el('div','gx2'),d=el('button','','delete');d.type='button';d.onclick=async()=>{d.disabled=true;const {error}=await sb.rpc('delete_message',{p_id:m.id});if(error){d.disabled=false;flash(say(error));}else drop(m.id);};t.append(d);
-  if(!m.is_admin){const b=el('button','ban','ban');b.type='button';sure(b,'ban',async()=>{const x=await sb.rpc('set_ban',{p_username:m.username,p_ban:true});if(!x.error){[...list.children].filter(q=>q.dataset.u===m.username).forEach(q=>drop(q.dataset.id));flash('@'+m.username+' is banned');}return x;});t.append(b);}r.append(t);}
+  if(!m.is_admin&&!m.banned){const b=el('button','ban','ban');b.type='button';sure(b,'ban',async()=>{const x=await sb.rpc('set_ban',{p_username:m.username,p_ban:true});if(!x.error){await load();tell();flash('@'+m.username+' is banned');}return x;});t.append(b);}r.append(t);}
 $('.bans',box).onclick=async()=>{
   const old=$('.banl',box);if(old){old.remove();return;}const {data,error}=await sb.rpc('list_banned');if(error){flash(say(error));return;}
-  const l=el('div','banl');l.append(el('b','',data.length?'banned':'nobody is banned'));data.forEach(x=>{const r=el('div','','@'+x.username),b=el('button','','unban');b.type='button';b.onclick=async()=>{const {error}=await sb.rpc('set_ban',{p_username:x.username,p_ban:false});if(error)flash(say(error));else r.remove();};r.append(b);l.append(r);});$('.gcin',box).append(l);
+  const l=el('div','banl');l.append(el('b','',data.length?'banned':'nobody is banned'));data.forEach(x=>{const r=el('div','','@'+x.username),b=el('button','','unban');b.type='button';b.onclick=async()=>{const {error}=await sb.rpc('set_ban',{p_username:x.username,p_ban:false});if(error)flash(say(error));else{r.remove();await load();tell();}};r.append(b);l.append(r);});$('.gcin',box).append(l);
 };
 function drawMe(){
-  drawAcct();gf.hidden=!me;$('.gck',box).hidden=!!me;$('.bans',box).hidden=!(me&&me.is_admin);const l=$('.banl',box);if(l)l.remove();
+  drawAcct();gf.hidden=!me;$('.gck',box).hidden=!!me;$('.bans',box).hidden=!(me&&me.is_admin);const l=$('.banl',box);if(l)l.remove();const y=$('.sys',list);if(y&&!(me&&me.is_admin))y.remove();
   if(me){gi.disabled=me.banned;gi.placeholder=me.banned?SAY.banned:'say something';}
   for(const r of list.children){if(r._m)tools(r,r._m);}load();
 }
@@ -94,9 +96,18 @@ function toggle(o,quiet){
   open=o;box.hidden=!o;btn.classList.toggle('on',o);btn.setAttribute('aria-expanded',o);if(!quiet)ls('hb_chat',o?'1':'0');
   if(o){unread=0;$('b',btn).hidden=true;const run=++crun;if(HB.rain)HB.rain($('.poprain',box),{fs:12,ms:75,fade:.08,color:'rgba(255,82,210,.3)',head:'rgba(255,194,242,.6)',stroke:'',warm:20,live:()=>open&&run===crun});toEnd();if(!quiet&&me&&matchMedia('(hover:hover)').matches)gi.focus();}
 }
+/* commands: only the admin's work, and nothing starting with / is ever posted */
+async function command(c){
+  if(!me.is_admin){flash('only the admin can use commands');return;}
+  if(c!=='users'){flash('no command called /'+c.slice(0,20)+', try /users');return;}
+  const {data,error}=await sb.rpc('list_users');if(error){flash(say(error));return;}
+  const old=$('.sys',list);if(old)old.remove();const b=el('div','sys'),h=el('div','sysh'),x=el('button','','✕');x.type='button';x.setAttribute('aria-label','Close list');x.onclick=()=>b.remove();
+  h.append(el('b','',data.length+(data.length===1?' user':' users')),el('span','','only you see this'),x);const l=el('div','sysl');data.forEach(u=>l.append(el('span','','@'+u.username)));b.append(h,l);list.append(b);toEnd();
+}
 let cool=0;
 gf.addEventListener('submit',async e=>{
   e.preventDefault();const t=gi.value.trim();if(!t||cool||!me)return;const s=$('button',gf);
+  if(t[0]==='/'){gi.value='';command(t.slice(1).trim().toLowerCase());return;}
   cool=1;gf.classList.add('wait');gi.value='';const {error}=await sb.rpc('send_message',{p_body:t});
   if(error){flash(say(error));if(!gi.value)gi.value=t;if(/banned/.test(error.message)){me.banned=true;drawMe();}}else{if(HB.bats)HB.bats(s);if(!live)load();}
   setTimeout(()=>{cool=0;gf.classList.remove('wait');},error?600:3000);
@@ -104,23 +115,26 @@ gf.addEventListener('submit',async e=>{
 /* history, then live: new messages, deletes and how many people are here */
 let live=false,ch=null,loadT=0;
 async function load(){
-  const {data,error}=await sb.from('messages').select('id,user_id,username,ghost,is_admin,body,created_at').order('id',{ascending:false}).limit(60);
+  const {data,error}=await sb.from('messages').select('id,user_id,username,ghost,is_admin,banned,body,created_at').order('id',{ascending:false}).limit(60);
   if(error){status('offline');clearTimeout(loadT);loadT=setTimeout(load,8000);return;}
   const ids=new Set(data.map(m=>m.id)),lo=data.length?data[data.length-1].id:0;for(const id of [...seen.keys()])if(id>=lo&&!ids.has(id))drop(id);
-  data.reverse().forEach(m=>add(m,false));empty();
+  data.reverse().forEach(m=>{const r=seen.get(m.id);if(!r)add(m,false);else if(!!r._m.banned!==!!m.banned||r._m.is_admin!==m.is_admin||r._m.ghost!==m.ghost){r.remove();seen.delete(m.id);add(m,false);}});empty();
 }
+/* after a ban, everybody's box checks again what it is allowed to show */
+let syncT=0;const tell=()=>{if(ch)ch.send({type:'broadcast',event:'sync',payload:{}});},resync=()=>{if(!syncT)syncT=setTimeout(()=>{syncT=0;load();},300+Math.random()*1500);};
 function status(t){$('.gcs span',box).textContent=t;$('.gcs',box).classList.toggle('ok',live);}
 function join(){
   if(ch)sb.removeChannel(ch);const k=Math.random().toString(36).slice(2);
   ch=sb.channel('ghost-chat',{config:{presence:{key:k}}});
   ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new,true))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>drop(p.old.id))
+    .on('broadcast',{event:'sync'},resync)
     .on('presence',{event:'sync'},()=>{const n=Math.max(1,Object.keys(ch.presenceState()).length);status(n+(n===1?' ghost here':' ghosts here'));})
     .subscribe(s=>{live=s==='SUBSCRIBED';if(live){status('live');ch.track({at:Date.now()});load();}else if(s!=='CLOSED')status('reconnecting');});
 }
 async function who(session){
   if(!session){me=null;drawMe();return;}
-  const {data}=await sb.from('profiles').select('id,username,ghost,is_admin,banned').eq('id',session.user.id).maybeSingle();me=data||null;drawMe();
+  const {data}=await sb.from('profiles').select('id,username,ghost,is_admin,banned').eq('id',session.user.id).maybeSingle();me=data||null;if(me&&me.is_admin&&HB.own)HB.own();drawMe();
 }
 sb.auth.onAuthStateChange((e,s)=>{if(e==='INITIAL_SESSION'||e==='SIGNED_IN'||e==='SIGNED_OUT')setTimeout(()=>{if(e==='SIGNED_IN'&&me&&s&&me.id===s.user.id)return;who(s);},0);});
 drawAcct();empty();gf.hidden=true;

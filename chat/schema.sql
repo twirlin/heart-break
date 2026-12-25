@@ -14,6 +14,8 @@ create table if not exists public.messages(
   username text not null, ghost int, is_admin boolean not null default false,
   body text not null check (char_length(body) between 1 and 200),
   created_at timestamptz not null default now());
+-- messages from banned people stay, but only the admin can see them
+alter table public.messages add column if not exists banned boolean not null default false;
 create index if not exists messages_user on public.messages(user_id, created_at desc);
 create table if not exists public.signups(ip_hash text not null, at timestamptz not null default now());
 -- where each account was made (scrambled, never the real address) so a ban also stops new accounts
@@ -28,8 +30,12 @@ revoke all on public.profiles, public.messages, public.signups, public.marks fro
 grant select on public.messages to anon, authenticated;
 grant select on public.profiles to authenticated;
 grant all on public.profiles, public.messages, public.signups, public.marks to service_role;
+create or replace function public.am_admin() returns boolean language sql stable security definer set search_path = '' as $$
+  select exists(select 1 from public.profiles where id = auth.uid() and is_admin) $$;
+revoke execute on function public.am_admin() from public;
+grant execute on function public.am_admin() to anon, authenticated;
 drop policy if exists "read chat" on public.messages;
-create policy "read chat" on public.messages for select to anon, authenticated using (true);
+create policy "read chat" on public.messages for select to anon, authenticated using (not banned or (select public.am_admin()));
 drop policy if exists "read own profile" on public.profiles;
 create policy "read own profile" on public.profiles for select to authenticated using (id = (select auth.uid()));
 
@@ -66,10 +72,14 @@ begin
   perform public.require_admin();
   update public.profiles set banned = p_ban where lower(username) = lower(p_username) and not is_admin returning id into u;
   if u is null then raise exception 'nobody'; end if;
-  if p_ban then delete from public.messages where user_id = u; end if;
+  update public.messages set banned = p_ban where user_id = u;
 end $$;
 create or replace function public.list_banned() returns table(username text) language plpgsql security definer set search_path = '' as $$
 begin perform public.require_admin(); return query select p.username from public.profiles p where p.banned order by p.username; end $$;
+create or replace function public.list_users() returns table(username text) language plpgsql security definer set search_path = '' as $$
+begin perform public.require_admin(); return query select p.username from public.profiles p order by p.created_at; end $$;
+revoke execute on function public.list_users() from public, anon;
+grant execute on function public.list_users() to authenticated;
 revoke execute on function public.send_message(text), public.require_admin(), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() from public, anon;
 grant execute on function public.send_message(text), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() to authenticated;
 do $$ begin

@@ -473,6 +473,13 @@ h1 em{position:relative;display:inline-block}
 </style>
 
 <style>
+/* red bubble on messages from banned people, and the /users list */
+.gh .bnd{font:700 9.5px/1 var(--mono);font-style:normal;padding:4px 7px;border-radius:99px;background:#e11d3f;color:#fff}
+.gm.isb p{color:#a99fb8}
+.gh em,.who2 b{box-shadow:0 0 12px rgba(255,82,210,.85)}
+.sys{padding:10px 11px;border-radius:12px;border:1px dashed rgba(255,82,210,.6);background:rgba(6,3,12,.7);font:500 12.5px/1.4 var(--mono)}
+.sysh{display:flex;align-items:center;gap:8px;margin-bottom:7px}.sysh span{flex:1;font-size:10.5px;color:#a99fc2}.sysh button{border:0;background:none;color:#cfc4e6;padding:6px;cursor:pointer}
+.sysl{display:grid;gap:4px;max-height:190px;overflow-y:auto;color:#ffc2f2}
 /* top right: register and login, with the view count under them */
 .topr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .top{align-items:flex-start}
@@ -1459,10 +1466,10 @@ function skyTime(){
 skyTime();setInterval(skyTime,60000);
 
 /* ghost chat and accounts live in chat.js */
-window.HB={ghost:()=>ghostNo,rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
+window.HB={ghost:()=>ghostNo,own:()=>{if(ghostNo===1)return;ghostNo=1;ghostNew=false;try{localStorage.setItem('hb_ghost','1');}catch(e){}ghostSay();},rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
 /* public key: safe in the page, the database rules decide what it can do */
 window.HB_CHAT=window.HB_CHAT||{url:'https://klpjvrfcmlexieifpiwr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscGp2cmZjbWxleGllaWZwaXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTgxNzgsImV4cCI6MjExMzczNDE3OH0.4Oee0tA9gCGzGbSIjS6VKMz70JMEkzpsqIlf7SGqaOo'};
-if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=2';document.body.appendChild(c);}
+if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=3';document.body.appendChild(c);}
 }
 </script>
 </body>
