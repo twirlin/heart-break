@@ -516,9 +516,9 @@ h1 em{position:relative;display:inline-block}
 
 <style>
 /* red bubble on messages from banned people */
-.gh .bnd{font:700 9.5px/1 var(--mono);font-style:normal;padding:4px 7px;border-radius:99px;background:#e11d3f;color:#fff}
+.gmh .bnd{font:700 9.5px/1 var(--mono);font-style:normal;padding:4px 7px;border-radius:99px;background:#e11d3f;color:#fff}
 .gm.isb p{color:#a99fb8}
-.gh em,.who2 b{box-shadow:0 0 12px rgba(255,82,210,.85)}
+.gmh em,.who2 b{box-shadow:0 0 12px rgba(255,82,210,.85)}
 /* the admin terminal */
 .gcc{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 9px}.gcc[hidden]{display:none!important}
 .gcc button{border:1px solid rgba(61,255,124,.42);border-radius:8px;background:rgba(0,14,6,.85);color:#7dffa9;font:600 11px/1 var(--mono);padding:7px 8px;cursor:pointer}.gcc button:hover{background:#3dff7c;color:#03140a}
@@ -576,8 +576,20 @@ button.pill.ab:hover,button.pill.ab:focus-visible{outline:none;border-color:#ff5
 .gmh b{font:700 12.5px/1.3 var(--mono);color:hsl(var(--h,300) 100% 80%)}.gmh time{margin-left:auto}
 .gmh em{font:700 9px/1 var(--mono);letter-spacing:.08em;padding:3px 5px;border-radius:5px;background:#ff52d2;color:#1a0418}
 .gm{transition:opacity .3s,transform .3s}.gm p{margin:2px 0 0;font:400 14.5px/1.42 var(--sans);color:#f3eefc;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
-.gm.mine p{color:#ffd6f6}.gm.new{animation:gmin .35s ease}@keyframes gmin{from{opacity:0;transform:translateX(-12px)}}.gm.gone{opacity:0;transform:translateX(26px) skewX(-14deg)}
-.gm.adm{margin:0 -7px;padding:7px;border-radius:11px;background:rgba(255,82,210,.12);box-shadow:inset 0 0 0 1px rgba(255,82,210,.38)}.gm.adm .gmh b{color:#fff;text-shadow:0 0 10px #ff52d2}
+.gm.mine:not(.adm) p{color:#d9f3ff}.gm.mine.adm p{color:#ffd6f6}.gm.new{animation:gmin .35s ease}@keyframes gmin{from{opacity:0;transform:translateX(-12px)}}.gm.gone{opacity:0;transform:translateX(26px) skewX(-14deg)}
+/* a box round every message: pink purple for admins, icy blue for everybody else, red for banned */
+.gm{margin:0 -7px;padding:7px 8px;border-radius:11px;background:rgba(70,190,255,.09);box-shadow:inset 0 0 0 1px rgba(90,200,255,.36)}
+.gm.adm{background:rgba(255,82,210,.12);box-shadow:inset 0 0 0 1px rgba(255,82,210,.38)}
+.gm.isb{background:rgba(255,50,80,.1);box-shadow:inset 0 0 0 1px rgba(255,70,95,.5)}
+.gmb{display:flex;align-items:flex-end;gap:8px}.gmb p{flex:1;min-width:0}
+/* like button */
+.glk{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:26px;margin:0 -3px -3px 0;padding:0 7px;border:0;border-radius:99px;background:none;color:#b5aacb;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background .2s}.glk[hidden]{display:none}
+.glk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:fill .2s}
+.glk i{font:600 11px/1 var(--mono);font-style:normal}.glk i:empty{display:none}
+.glk:hover,.glk:focus-visible{outline:none;color:#ff9be2;background:rgba(255,82,210,.14)}
+.glk.on{color:#ff5acd}.glk.on svg{fill:currentColor;filter:drop-shadow(0 0 6px rgba(255,82,210,.8))}
+.glk.beat svg{animation:lkpop .38s cubic-bezier(.2,1.6,.4,1)}@keyframes lkpop{0%{transform:scale(.5)}55%{transform:scale(1.35)}100%{transform:none}}
+@media (hover:none){.glk{min-height:36px;padding:0 10px;margin:-4px -4px -5px 0}}.gm.adm .gmh b{color:#fff;text-shadow:0 0 10px #ff52d2}
 .gx2{display:flex;gap:6px;margin-top:5px}.gx2 button,.banl button{border:1px solid #453d5c;border-radius:7px;background:rgba(0,0,0,.4);color:#cfc4e6;font:500 10.5px/1 var(--mono);padding:6px 8px;cursor:pointer}.gx2 .ban{border-color:rgba(255,80,110,.6);color:#ff9aab}
 .down{align-self:center;margin:-34px 0 6px;border:0;border-radius:99px;background:#ff52d2;color:#1a0418;font:700 11px/1 var(--mono);padding:8px 12px;cursor:pointer}
 .down[hidden],.gcf[hidden],.gck[hidden],.bans[hidden],#gcb b[hidden]{display:none!important}
@@ -1541,7 +1553,7 @@ function memberRows(d){
 window.HB={members:memberRows,ghost:()=>ghostNo,own:(n=1)=>{if(ghostNo===n)return;ghostNo=n;ghostNew=false;try{localStorage.setItem('hb_ghost',n);}catch(e){}ghostSay();},rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
 /* public key: safe in the page, the database rules decide what it can do */
 window.HB_CHAT=window.HB_CHAT||{url:'https://klpjvrfcmlexieifpiwr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscGp2cmZjbWxleGllaWZwaXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTgxNzgsImV4cCI6MjExMzczNDE3OH0.4Oee0tA9gCGzGbSIjS6VKMz70JMEkzpsqIlf7SGqaOo'};
-if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=8';document.body.appendChild(c);}
+if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=9';document.body.appendChild(c);}
 }
 </script>
 </body>
