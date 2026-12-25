@@ -320,6 +320,25 @@ button.row.ok .act{background:var(--purple);color:#fff;box-shadow:0 0 22px rgba(
 .row.pg .ic{background:none;border-radius:50%;box-shadow:0 0 16px rgba(139,92,246,.55)}
 .row .ic.gx svg{width:100%;height:100%}
 .row .ic.gx{color:#fff;font:800 7.5px/1 var(--sans);letter-spacing:.02em}
+/* want one like this: the box under the socials and the three packages it opens */
+.row.wn{--c:255,64,190;grid-template-columns:36px minmax(0,1fr) auto}
+.row.wn .ic{color:#fff;font:800 20px/1 var(--mono)}.row.wn .hd{text-align:left}
+.row.wn .act{background:linear-gradient(90deg,#d92a9d,#8b45ff);box-shadow:0 0 18px rgba(255,64,190,.5)}
+#want{overflow-y:auto;overscroll-behavior:contain}
+#want .popbox{width:min(840px,100%);padding:22px 20px 18px;margin:auto}
+.wg{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px}
+.wp{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;border:1px solid rgba(160,110,255,.45);background:rgba(8,5,18,.86)}
+.wp.wbest{border-color:#ff5acd;box-shadow:0 0 28px rgba(255,64,190,.28)}
+.wp h3{margin:0;display:flex;align-items:center;justify-content:space-between;font:600 14px/1 var(--mono);color:#ff9be2}
+.wp h3 i{font:600 10.5px/1 var(--mono);color:#fff;background:#b3247f;border-radius:6px;padding:5px 7px}
+.wp .pr{font:700 34px/1 var(--sans);letter-spacing:-1px;color:#fff}
+.wp ul{list-style:none;margin:0;padding:0;display:grid;align-content:start;gap:9px;flex:1;font:400 14px/1.4 var(--sans);color:#e9e2fb}
+.wp li{padding-left:16px;position:relative}.wp li::before{content:"x";position:absolute;left:0;top:-1px;color:#ff5acd;font-family:var(--mono)}
+.wfx{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.wfx span{font:500 11.5px/1 var(--mono);color:#ecdcff;padding:5px 7px;border-radius:7px;border:1px solid rgba(199,125,255,.4);background:rgba(139,69,255,.2)}
+.wp a{display:block;text-align:center;text-decoration:none;color:#fff;background:#6d34d9;border-radius:12px;padding:14px;font:600 13px/1 var(--mono);transition:box-shadow .2s,transform .2s}
+.wp.wbest a{background:linear-gradient(90deg,#cf2a96,#7f3df0)}.wp a:hover,.wp a:focus-visible{outline:none;transform:translateY(-2px);box-shadow:0 0 22px rgba(255,64,190,.6)}
+.wn2{position:relative;z-index:3;margin:14px 4px 0;font:400 12px/1.5 var(--mono);color:#cfc4e6}
+@media (max-width:760px){#want{padding:16px}.wg{grid-template-columns:1fr}#want .popbox{padding:18px 14px 16px}}
 @keyframes pspin{to{--pa:360deg}}
 @keyframes psweep{0%{top:-30%}60%,100%{top:110%}}
 @keyframes popin{from{opacity:0}}
@@ -417,10 +436,25 @@ button.row.ok .hd{color:var(--plight)}
         <span class="ic"><img src="img/avatar.jpg?v=2" alt="" width="72" height="72"></span>
         <span class="lab">x_X</span><span class="hd">projects</span><span class="act">view</span>
       </button>
+      <button class="row wn" id="wn" type="button" aria-haspopup="dialog" aria-controls="want">
+        <span class="ic" aria-hidden="true">+</span><span class="hd">want one like this?</span><span class="act">get yours</span>
+      </button>
     </nav>
     <p class="ghostn" id="ghostn" style="--d:5"></p>
   </article>
 </main>
+<div class="pop" id="want" role="dialog" aria-modal="true" aria-labelledby="wantt" hidden>
+  <div class="popbox">
+    <canvas class="poprain" aria-hidden="true"></canvas>
+    <div class="pophd"><div><b id="wantt" data-t="want one like this?">want one like this?</b><span class="popsub" id="wantsub" aria-hidden="true"></span></div><button class="popx" type="button" aria-label="Close">✕</button></div>
+    <div class="wg">
+      <section class="wp"><h3>sick</h3><div class="pr">$25</div><ul><li>your name, picture and links</li><li>one effect</li><li>your own colours</li></ul><a href="https://t.me/sylv115?text=yo%2C%20i%20want%20the%20sick%20page%20from%20imsad.lol" target="_blank" rel="noopener" aria-label="Message me about the sick page">message me</a></section>
+      <section class="wp wbest"><h3>twisted<i>best value</i></h3><div class="pr">$60</div><ul><li>everything in sick</li><li>click to enter screen + your song</li><li>3 effects, for example:<div class="wfx"><span>matrix rain</span><span>bats</span><span>snow</span><span>lightning</span><span>frost</span><span>fog</span><span>black smoke</span><span>glitches</span><span>dripping ink</span><span>real moon</span><span>real weather</span><span>day and night sky</span></div></li><li>works on your own domain</li></ul><a href="https://t.me/sylv115?text=yo%2C%20i%20want%20the%20twisted%20page%20from%20imsad.lol" target="_blank" rel="noopener" aria-label="Message me about the twisted page">message me</a></section>
+      <section class="wp"><h3>haunted</h3><div class="pr">$125</div><ul><li>everything in twisted</li><li>all the effects, not just 3</li><li>ghost chat with accounts</li><li>easter eggs made just for you</li><li>2 weeks of changes</li></ul><a href="https://t.me/sylv115?text=yo%2C%20i%20want%20the%20haunted%20page%20from%20imsad.lol" target="_blank" rel="noopener" aria-label="Message me about the haunted page">message me</a></section>
+    </div>
+    <p class="wn2">Message me first, pay after we agree what you want.</p>
+  </div>
+</div>
 <div class="pop" id="proj" role="dialog" aria-modal="true" aria-labelledby="projt" hidden>
   <div class="popbox">
     <canvas class="poprain" aria-hidden="true"></canvas>
@@ -1284,6 +1318,16 @@ function closePop(){pop.classList.remove('in');pop.classList.add('out');clearTim
 pjBtn.addEventListener('click',openPop);
 pop.addEventListener('click',e=>{if(e.target===pop||e.target.closest('.popx'))closePop();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)closePop();});
+
+/* want one like this pop-up */
+(function(){
+  const w=document.getElementById('want'),b=document.getElementById('wn'),sub=document.getElementById('wantsub');let t=0,run=0;
+  const shut=()=>{w.classList.remove('in');w.classList.add('out');clearTimeout(t);t=setTimeout(()=>{w.hidden=true;w.classList.remove('out');},230);b.focus({preventScroll:true});};
+  b.addEventListener('click',()=>{clearTimeout(t);w.classList.remove('out');w.hidden=false;w.scrollTop=0;void w.offsetWidth;w.classList.add('in');const r=++run;sub.textContent='';typeLine(sub,'> made for you by felon');
+    rain(w.querySelector('.poprain'),{fs:12,ms:60,fade:.08,color:'rgba(255,82,210,.45)',head:'#ffc2f2',stroke:'',warm:22,live:()=>!w.hidden&&r===run});w.querySelector('.popx').focus({preventScroll:true});});
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('.popx'))shut();});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)shut();});
+})();
 
 /* real view counter: counts each browser once, starts at 0 (Abacus counting API, which lets the page read the number back) */
 const vc=document.getElementById('vc'),CAPI='https://abacus.jasoncameron.dev/',CKEY='imsad.lol/views';
