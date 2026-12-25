@@ -114,3 +114,16 @@ grant execute on function public.send_message(text), public.delete_message(bigin
 do $$ begin
   if exists(select 1 from pg_publication where pubname='supabase_realtime') and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='messages')
   then alter publication supabase_realtime add table public.messages; end if; end $$;
+
+-- socials that only registered people get (the names themselves are only in the database)
+create table if not exists public.member_links(slot text primary key, shown text not null, copy text not null, url text not null check (url like 'https://%'));
+alter table public.member_links enable row level security;
+revoke all on public.member_links from anon, authenticated;
+grant select on public.member_links to authenticated;
+grant all on public.member_links to service_role;
+create or replace function public.am_member() returns boolean language sql stable security definer set search_path = '' as $$
+  select exists(select 1 from public.profiles where id = auth.uid() and not banned) $$;
+revoke execute on function public.am_member() from public, anon;
+grant execute on function public.am_member() to authenticated;
+drop policy if exists "members only" on public.member_links;
+create policy "members only" on public.member_links for select to authenticated using ((select public.am_member()));
