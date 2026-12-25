@@ -5,8 +5,8 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const sb=CFG.client||createClient(CFG.url,CFG.key,{auth:{storageKey:'hb_auth',detectSessionInUrl:false}});
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="9" rx="2.4"/></svg>',BUB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.8A8 8 0 1 1 21 12z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/></svg>';
-const SAY={chars:'use a-z, 0-9, _ and . only, 15 max',dots:'no .. and no . at the start or end',password:'password needs 8 characters or more',reserved:'that name is reserved',blocked:'you are banned, so you cannot make a new account',many:'too many accounts made here today',taken:'that name is already taken',failed:'something broke, try again',one:'you already made an account here, log in',login:'log in first',banned:'you are banned from this chat',links:'no links in here',slow:'slow down a second',long:'too long, 200 max',empty:''};
-const say=e=>{const m=String(e&&e.message||e||'');return m in SAY?SAY[m]:/invalid login|credentials/i.test(m)?'wrong username or password':/rate|too many/i.test(m)?'too many tries, wait a bit':'cannot reach the chat, try again';};
+const SAY={chars:'use a-z, 0-9, _ and . only, 15 max',dots:'no .. and no . at the start or end',password:'password needs 8 characters or more',reserved:'that name is reserved',blocked:'you are banned, so you cannot make a new account',many:'too many accounts made here today',taken:'that name is already taken',failed:'something broke, try again','owner only':'only the owner can do that','admin only':'you are not an admin','is admin':'they are an admin, take admin off them first','is owner':'that is the owner','is banned':'they are banned, unban them first',nobody:'nobody has that name',one:'you already made an account here, log in',login:'log in first',banned:'you are banned from this chat',links:'no links in here',slow:'slow down a second',long:'too long, 200 max',empty:''};
+const say=e=>{const m=String(e&&e.message||e||'');return m in SAY?SAY[m]:/could not find the function/i.test(m)?'that command is not switched on yet':/invalid login|credentials/i.test(m)?'wrong username or password':/rate|too many/i.test(m)?'too many tries, wait a bit':'cannot reach the chat, try again';};
 const PUB={Authorization:'Bearer '+CFG.key};
 let dev=ls('hb_dev');if(!dev){dev=crypto.randomUUID();ls('hb_dev',dev);}
 let me=null;
@@ -52,7 +52,7 @@ F.addEventListener('submit',async e=>{
 /* ---------- the chat box ---------- */
 const btn=el('button','');btn.id='gcb';btn.type='button';btn.innerHTML=BUB+'<span>ghost chat</span><b hidden></b>';
 const box=el('section','');box.id='gc';box.setAttribute('aria-label','Ghost chat');box.hidden=true;
-box.innerHTML='<div class="gcin"><canvas class="poprain" aria-hidden="true"></canvas><header><div><b class="gct" data-t="ghost chat">ghost chat</b><span class="gcs"><i></i><span>connecting</span></span></div><button class="bans" type="button" hidden>banned</button><button class="popx" type="button" aria-label="Close chat">✕</button></header><div class="gcl" role="log" aria-live="polite" tabindex="0"></div><button class="down" type="button" hidden>new messages ↓</button><p class="gce" role="alert"></p><form class="gcf"><i>&gt;</i><input maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="say something" aria-label="Message"><button type="submit" aria-label="Send">send</button></form><button class="gck" type="button">'+LOCK+'<span>login or register to type</span></button></div>';
+box.innerHTML='<div class="gcin"><canvas class="poprain" aria-hidden="true"></canvas><header><div><b class="gct" data-t="ghost chat">ghost chat</b><span class="gcs"><i></i><span>connecting</span></span></div><button class="tbtn" type="button" hidden aria-label="Open the admin terminal">&gt;_</button><button class="bans" type="button" hidden>banned</button><button class="popx" type="button" aria-label="Close chat">✕</button></header><div class="gcl" role="log" aria-live="polite" tabindex="0"></div><div class="gct2" hidden role="log" aria-label="Admin terminal" tabindex="0"><div class="gctl"></div></div><button class="down" type="button" hidden>new messages ↓</button><p class="gce" role="alert"></p><form class="gcf"><i>&gt;</i><input maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="say something" aria-label="Message"><button type="submit" aria-label="Send">send</button></form><button class="gck" type="button">'+LOCK+'<span>login or register to type</span></button></div>';
 document.body.append(btn,box);
 if(HB.snow)HB.snow(box,20);if(HB.lights)HB.lights(box,20,6);
 const list=$('.gcl',box),gf=$('.gcf',box),gi=$('input',gf),gerr=$('.gce',box),seen=new Map();let open=false,unread=0,crun=0,entered=document.body.classList.contains('in'),errT=0;
@@ -86,7 +86,7 @@ $('.bans',box).onclick=async()=>{
   const l=el('div','banl');l.append(el('b','',data.length?'banned':'nobody is banned'));data.forEach(x=>{const r=el('div','','@'+x.username),b=el('button','','unban');b.type='button';b.onclick=async()=>{const {error}=await sb.rpc('set_ban',{p_username:x.username,p_ban:false});if(error)flash(say(error));else{r.remove();await load();tell();}};r.append(b);l.append(r);});$('.gcin',box).append(l);
 };
 function drawMe(){
-  drawAcct();gf.hidden=!me;$('.gck',box).hidden=!!me;$('.bans',box).hidden=!(me&&me.is_admin);const l=$('.banl',box);if(l)l.remove();const y=$('.sys',list);if(y&&!(me&&me.is_admin))y.remove();
+  drawAcct();gf.hidden=!me;$('.gck',box).hidden=!!me;$('.bans',box).hidden=!(me&&me.is_admin);const l=$('.banl',box);if(l)l.remove();$('.tbtn',box).hidden=!(me&&me.is_admin);if(!(me&&me.is_admin)){wipe();hist=[];}setTerm(term);
   if(me){gi.disabled=me.banned;gi.placeholder=me.banned?SAY.banned:'say something';}
   for(const r of list.children){if(r._m)tools(r,r._m);}load();
 }
@@ -96,18 +96,42 @@ function toggle(o,quiet){
   open=o;box.hidden=!o;btn.classList.toggle('on',o);btn.setAttribute('aria-expanded',o);if(!quiet)ls('hb_chat',o?'1':'0');
   if(o){unread=0;$('b',btn).hidden=true;const run=++crun;if(HB.rain)HB.rain($('.poprain',box),{fs:12,ms:75,fade:.08,color:'rgba(255,82,210,.3)',head:'rgba(255,194,242,.6)',stroke:'',warm:20,live:()=>open&&run===crun});toEnd();if(!quiet&&me&&matchMedia('(hover:hover)').matches)gi.focus();}
 }
-/* commands: only the admin's work, and nothing starting with / is ever posted */
-async function command(c){
-  if(!me.is_admin){flash('only the admin can use commands');return;}
-  if(c!=='users'){flash('no command called /'+c.slice(0,20)+', try /users');return;}
-  const {data,error}=await sb.rpc('list_users');if(error){flash(say(error));return;}
-  const old=$('.sys',list);if(old)old.remove();const b=el('div','sys'),h=el('div','sysh'),x=el('button','','✕');x.type='button';x.setAttribute('aria-label','Close list');x.onclick=()=>b.remove();
-  h.append(el('b','',data.length+(data.length===1?' user':' users')),el('span','','only you see this'),x);const l=el('div','sysl');data.forEach(u=>l.append(el('span','','@'+u.username)));b.append(h,l);list.append(b);toEnd();
+/* the admin terminal: anything starting with / opens it, and nothing typed in it is ever posted */
+const T=$('.gct2',box),TL=$('.gctl',box);let term=false,hist=[],hi=0,tq=Promise.resolve();
+function setTerm(o){
+  term=!!(o&&me&&me.is_admin);box.classList.toggle('term',term);T.hidden=!term;list.hidden=term;const b=$('.tbtn',box);b.classList.toggle('on',term);b.setAttribute('aria-pressed',term);b.setAttribute('aria-label',term?'Back to chat':'Open the admin terminal');
+  $('.gcf i',box).textContent=term?'$':'>';$('.down',box).hidden=true;if(me)gi.placeholder=me.banned?SAY.banned:term?'/help':'say something';
+  if(term){if(!TL.childElementCount){out('imsad.lol admin terminal','hi');out('logged in as @'+me.username+(me.is_owner?', the owner':', admin'));out('only you see this. type /help');}T.scrollTop=T.scrollHeight;}else toEnd();
 }
+let gen=0;
+function out(t,c){const g=gen;tq=tq.then(()=>new Promise(r=>{if(g!==gen){r();return;}const p=el('p',c||'');TL.append(p);while(TL.childElementCount>300)TL.firstElementChild.remove();if(reduce){p.textContent=t;T.scrollTop=T.scrollHeight;r();return;}let k=0;const s=Math.max(1,Math.ceil(t.length/5)),iv=setInterval(()=>{if(g!==gen){clearInterval(iv);p.remove();r();return;}k+=s;p.textContent=t.slice(0,k);T.scrollTop=T.scrollHeight;if(k>=t.length){clearInterval(iv);r();}},14);}));}
+const wipe=()=>{gen++;tq=Promise.resolve();TL.textContent='';};
+const HELP=[['/users','everyone who registered',1],['/admin name','make someone an admin',1],['/unadmin name','take admin off someone',1],['/admins','who the admins are'],['/ban name','ban someone'],['/unban name','let them back in'],['/banned','who is banned'],['/clear','clear this terminal'],['/chat','back to the chat']];
+async function command(c){
+  if(!me.is_admin){flash('only admins can use commands');return;}
+  if(!term)setTerm(true);const [cmd,...a]=c.replace(/^\/+/,'').trim().toLowerCase().split(/\s+/),who=(a[0]||'').replace(/^@/,'');
+  if(!cmd)return;out('$ /'+cmd+(who?' '+who:''),'cmd');
+  const names=async(f,none)=>{const {data,error}=await sb.rpc(f);if(error){out(say(error),'bad');return;}if(!data.length)out(none);data.forEach(u=>out('@'+u.username,'nm'));};
+  const act=async(f,v,done)=>{if(!who){out('add a name, like /'+cmd+' dog','bad');return;}const {error}=await sb.rpc(f,v);if(error){out(say(error),'bad');return;}out(done,'good');await load();tell();};
+  if(cmd==='help'){HELP.forEach(h=>{if(!h[2]||me.is_owner)out(h[0].padEnd(15)+h[1]);});}
+  else if(cmd==='users')await names('list_users','nobody yet');
+  else if(cmd==='admins')await names('list_admins','no admins');
+  else if(cmd==='banned')await names('list_banned','nobody is banned');
+  else if(cmd==='admin')await act('set_admin',{p_username:who,p_on:true},'@'+who+' is now an admin');
+  else if(cmd==='unadmin')await act('set_admin',{p_username:who,p_on:false},'@'+who+' is not an admin any more');
+  else if(cmd==='ban')await act('set_ban',{p_username:who,p_ban:true},'@'+who+' is banned');
+  else if(cmd==='unban')await act('set_ban',{p_username:who,p_ban:false},'@'+who+' is unbanned');
+  else if(cmd==='clear')wipe();
+  else if(cmd==='chat')setTerm(false);
+  else out('no command called /'+cmd.slice(0,20)+', type /help','bad');
+}
+$('.tbtn',box).onclick=()=>{setTerm(!term);if(matchMedia('(hover:hover)').matches)gi.focus();};
+gi.addEventListener('keydown',e=>{if(!term||e.key!=='ArrowUp'&&e.key!=='ArrowDown'||!hist.length)return;e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(e.key==='ArrowUp'?-1:1)));gi.value=hist[hi]||'';});
 let cool=0;
 gf.addEventListener('submit',async e=>{
-  e.preventDefault();const t=gi.value.trim();if(!t||cool||!me)return;const s=$('button',gf);
-  if(t[0]==='/'){gi.value='';command(t.slice(1).trim().toLowerCase());return;}
+  e.preventDefault();const t=gi.value.trim();if(!t||!me)return;const s=$('button',gf);
+  if(t[0]==='/'||term){gi.value='';if(me.is_admin){hist.push(t);hi=hist.length;}command(t);return;}
+  if(cool)return;
   cool=1;gf.classList.add('wait');gi.value='';const {error}=await sb.rpc('send_message',{p_body:t});
   if(error){flash(say(error));if(!gi.value)gi.value=t;if(/banned/.test(error.message)){me.banned=true;drawMe();}}else{if(HB.bats)HB.bats(s);if(!live)load();}
   setTimeout(()=>{cool=0;gf.classList.remove('wait');},error?600:3000);
@@ -121,22 +145,23 @@ async function load(){
   data.reverse().forEach(m=>{const r=seen.get(m.id);if(!r)add(m,false);else if(!!r._m.banned!==!!m.banned||r._m.is_admin!==m.is_admin||r._m.ghost!==m.ghost){r.remove();seen.delete(m.id);add(m,false);}});empty();
 }
 /* after a ban, everybody's box checks again what it is allowed to show */
-let syncT=0;const tell=()=>{if(ch)ch.send({type:'broadcast',event:'sync',payload:{}});},resync=()=>{if(!syncT)syncT=setTimeout(()=>{syncT=0;load();},300+Math.random()*1500);};
-function status(t){$('.gcs span',box).textContent=t;$('.gcs',box).classList.toggle('ok',live);}
+let syncT=0;const tell=()=>{if(ch)ch.send({type:'broadcast',event:'sync',payload:{}});},resync=()=>{if(!syncT)syncT=setTimeout(()=>{syncT=0;if(ses)who(ses);else load();},300+Math.random()*1500);};
+function status(t){$('.gcs span',box).textContent=t;$('.gcs',box).classList.toggle('up',live);}
 function join(){
-  if(ch)sb.removeChannel(ch);const k=Math.random().toString(36).slice(2);
+  if(ch)sb.removeChannel(ch);let k=ls('hb_tab');if(!k){k=Math.random().toString(36).slice(2);ls('hb_tab',k);}
   ch=sb.channel('ghost-chat',{config:{presence:{key:k}}});
   ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new,true))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>drop(p.old.id))
     .on('broadcast',{event:'sync'},resync)
-    .on('presence',{event:'sync'},()=>{const n=Math.max(1,Object.keys(ch.presenceState()).length);status(n+(n===1?' ghost here':' ghosts here'));})
+    .on('presence',{event:'sync'},()=>{const n=Math.max(1,Object.keys(ch.presenceState()).length);status(n+' on the site now');})
     .subscribe(s=>{live=s==='SUBSCRIBED';if(live){status('live');ch.track({at:Date.now()});load();}else if(s!=='CLOSED')status('reconnecting');});
 }
+let ses=null;
 async function who(session){
   if(!session){me=null;drawMe();return;}
-  const {data}=await sb.from('profiles').select('id,username,ghost,is_admin,banned').eq('id',session.user.id).maybeSingle();me=data||null;if(me&&me.is_admin&&HB.own)HB.own();drawMe();
+  const {data}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();me=data||null;if(me&&me.is_owner===undefined)me.is_owner=me.is_admin;if(me&&me.is_owner&&HB.own)HB.own();drawMe();
 }
-sb.auth.onAuthStateChange((e,s)=>{if(e==='INITIAL_SESSION'||e==='SIGNED_IN'||e==='SIGNED_OUT')setTimeout(()=>{if(e==='SIGNED_IN'&&me&&s&&me.id===s.user.id)return;who(s);},0);});
+sb.auth.onAuthStateChange((e,s)=>{if(e==='INITIAL_SESSION'||e==='SIGNED_IN'||e==='SIGNED_OUT')setTimeout(()=>{ses=s;if(e==='SIGNED_IN'&&me&&s&&me.id===s.user.id)return;who(s);},0);});
 drawAcct();empty();gf.hidden=true;
 function start(){document.body.classList.add('gcon');join();const p=ls('hb_chat');if(p==='1'&&innerWidth>=700||p===null&&innerWidth>=1240)setTimeout(()=>toggle(true,true),1500);}
 if(entered)start();else addEventListener('hb-enter',start,{once:true});
