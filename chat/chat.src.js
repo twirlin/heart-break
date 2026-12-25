@@ -62,7 +62,7 @@ const GL='#%&$@!?/|<>*+=~^アカサタナ夜鬼夢';
 function decrypt(n,t){if(reduce){n.textContent=t;return;}const c=[...t],N=Math.min(16,6+c.length/4);let k=0;const iv=setInterval(()=>{k++;const d=k/N*c.length;n.textContent=c.map((x,i)=>i<d||x===' '?x:GL[Math.random()*GL.length|0]).join('');if(k>=N){clearInterval(iv);n.textContent=t;}},32);}
 const hue=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 250+h%100;};
 function add(m,live){
-  if(seen.has(m.id))return;const stick=atEnd(),r=el('div','gm'+(m.is_admin?' adm':'')+(me&&m.user_id===me.id?' mine':'')),h=el('div','gh'),n=el('b','','@'+m.username),b=el('p');
+  if(seen.has(m.id))return;const stick=atEnd(),r=el('div','gm'+(m.is_admin?' adm':'')+(me&&m.user_id===me.id?' mine':'')),h=el('div','gmh'),n=el('b','','@'+m.username),b=el('p');
   if(!m.is_admin)n.style.setProperty('--h',hue(m.username));h.append(n);if(m.is_admin)h.append(el('em','','admin'));if(m.ghost)h.append(el('span','','ghost #'+m.ghost));
   const d=new Date(m.created_at);h.append(el('time','',d.toLocaleString([],Date.now()-d>72e6?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'})));
   r.append(h,b);r.dataset.u=m.username;seen.set(m.id,r);
@@ -74,7 +74,7 @@ function add(m,live){
   empty();
 }
 /* red (banned) bubble, only the admin ever gets sent these */
-function mark(r){const h=$('.gh',r),o=$('.bnd',h),on=!!r._m.banned;r.classList.toggle('isb',on);if(on&&!o)h.insertBefore(el('i','bnd','(banned)'),h.children[1]||null);else if(!on&&o)o.remove();}
+function mark(r){const h=$('.gmh',r),o=$('.bnd',h),on=!!r._m.banned;r.classList.toggle('isb',on);if(on&&!o)h.insertBefore(el('i','bnd','(banned)'),h.children[1]||null);else if(!on&&o)o.remove();}
 function drop(id){const r=seen.get(+id);if(!r)return;seen.delete(+id);r.classList.add('gone');setTimeout(()=>{r.remove();empty();},reduce?0:320);}
 function empty(){let e=$('.none',list);if(seen.size){if(e)e.remove();}else if(!e){list.append(el('div','none','> nobody has said anything yet'));}}
 /* only the admin login gets these, and the database checks it again */
@@ -158,8 +158,9 @@ function join(){
 }
 let ses=null;
 async function who(session){
-  if(!session){me=null;drawMe();return;}
+  if(!session){me=null;if(HB.members)HB.members(null);drawMe();return;}
   const {data}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();me=data||null;if(me&&me.is_owner===undefined)me.is_owner=me.is_admin;if(me&&me.is_owner&&HB.own)HB.own();drawMe();
+  if(HB.members){const id=me&&me.id,l=me?await sb.from('member_links').select('slot,shown,copy,url'):{data:null};if(!me||me.id===id)HB.members(me&&!me.banned?l.data:null);}
 }
 sb.auth.onAuthStateChange((e,s)=>{if(e==='INITIAL_SESSION'||e==='SIGNED_IN'||e==='SIGNED_OUT')setTimeout(()=>{ses=s;if(e==='SIGNED_IN'&&me&&s&&me.id===s.user.id)return;who(s);},0);});
 drawAcct();empty();gf.hidden=true;
