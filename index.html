@@ -1460,8 +1460,9 @@ skyTime();setInterval(skyTime,60000);
 
 /* ghost chat and accounts live in chat.js */
 window.HB={ghost:()=>ghostNo,rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
-window.HB_CHAT=window.HB_CHAT||null;
-if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=1';document.body.appendChild(c);}
+/* public key: safe in the page, the database rules decide what it can do */
+window.HB_CHAT=window.HB_CHAT||{url:'https://klpjvrfcmlexieifpiwr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscGp2cmZjbWxleGllaWZwaXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTgxNzgsImV4cCI6MjExMzczNDE3OH0.4Oee0tA9gCGzGbSIjS6VKMz70JMEkzpsqIlf7SGqaOo'};
+if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=2';document.body.appendChild(c);}
 }
 </script>
 </body>
