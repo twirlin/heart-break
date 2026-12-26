@@ -137,11 +137,17 @@ function toggle(o,quiet){
   if(o){unread=0;$('b',btn).hidden=true;const run=++crun;if(HB.rain)HB.rain($('.poprain',box),{fs:12,ms:75,fade:.08,color:'rgba(255,82,210,.3)',head:'rgba(255,194,242,.6)',stroke:'',warm:20,live:()=>open&&run===crun});toEnd();if(!quiet&&me&&matchMedia('(hover:hover)').matches)gi.focus();}
 }
 /* the admin terminal: anything starting with / opens it, and nothing typed in it is ever posted */
-const T=$('.gct2',box),TL=$('.gctl',box);let term=false,hist=[],hi=0,tq=Promise.resolve();
+const T=$('.gct2',box),TL=$('.gctl',box),PS='credits@felon-terminal ~ % ';
+/* the typing line looks like a real terminal: the box itself is invisible and the words, with a flashing block, are drawn on top */
+const tp=el('p','tpr'),tb=el('span'),tc=el('b','','\u00a0'),ta=el('span');tp.setAttribute('aria-hidden','true');tp.append(PS,tb,tc,ta);gf.prepend(tp);
+const draw=()=>{if(!term)return;const v=gi.value,s=gi.selectionStart==null?v.length:gi.selectionStart;tb.textContent=v.slice(0,s);tc.textContent=v[s]||'\u00a0';ta.textContent=v.slice(s+1);};
+const put=v=>{gi.value=v;try{gi.setSelectionRange(v.length,v.length);}catch(e){}draw();T.scrollTop=T.scrollHeight;};
+['input','keyup','click','focus'].forEach(k=>gi.addEventListener(k,draw));document.addEventListener('selectionchange',draw);gi.addEventListener('input',()=>{if(term)T.scrollTop=T.scrollHeight;});
+T.addEventListener('click',()=>{if(!String(getSelection()))gi.focus({preventScroll:true});});let term=false,hist=[],hi=0,tq=Promise.resolve();
 function setTerm(o){
   term=!!(o&&me&&me.is_admin);box.classList.toggle('term',term);T.hidden=!term;list.hidden=term;if(term&&rep)setRep(null);chips();const b=$('.tbtn',box);b.classList.toggle('on',term);b.setAttribute('aria-pressed',term);b.setAttribute('aria-label',term?'Back to chat':'Open the admin terminal');
-  $('.gcf i',box).textContent=term?'$':'>';$('.down',box).hidden=true;if(me)gi.placeholder=me.banned?SAY.banned:term?'type a command':'say something';
-  if(term){if(!TL.childElementCount){out('imsad.lol admin terminal','hi');out('logged in as @'+me.username+(me.is_owner?', the owner':', admin'));out('only you can see this');}T.scrollTop=T.scrollHeight;}else toEnd();
+  const foc=document.activeElement===gi;if(term&&gf.parentNode!==T)T.append(gf);else if(!term&&gf.parentNode===T)box.querySelector('.gcin').insertBefore(gf,$('.gck',box));if(foc)gi.focus({preventScroll:true});gi.setAttribute('autocapitalize',term?'none':'sentences');gi.setAttribute('autocorrect',term?'off':'on');gi.spellcheck=!term;draw();$('.down',box).hidden=true;if(me)gi.placeholder=me.banned?SAY.banned:term?'type a command':'say something';
+  if(term){if(!TL.childElementCount){out('logged in as @'+me.username);out('only admins see this terminal');}T.scrollTop=T.scrollHeight;}else toEnd();
 }
 let gen=0;
 function out(t,c){const g=gen;tq=tq.then(()=>new Promise(r=>{if(g!==gen){r();return;}const p=el('p',c||'');TL.append(p);while(TL.childElementCount>300)TL.firstElementChild.remove();if(reduce){p.textContent=t;T.scrollTop=T.scrollHeight;r();return;}let k=0;const s=Math.max(1,Math.ceil(t.length/5)),iv=setInterval(()=>{if(g!==gen){clearInterval(iv);p.remove();r();return;}k+=s;p.textContent=t.slice(0,k);T.scrollTop=T.scrollHeight;if(k>=t.length){clearInterval(iv);r();}},14);}));}
@@ -150,7 +156,7 @@ const HELP=[['/users','everyone registered',1],['/admin @name','make them an adm
 async function command(c){
   if(!me.is_admin){flash('only admins can use commands');return;}
   if(!term)setTerm(true);const [cmd,...a]=c.replace(/^\/+/,'').trim().toLowerCase().split(/\s+/),raw=a[0]||'',who=raw.replace(/^@/,'');
-  if(!cmd)return;out('$ /'+cmd+(raw?' '+raw:''),'cmd');
+  if(!cmd)return;out(PS+'/'+cmd+(raw?' '+raw:''),'cmd');
   const names=async(f,none)=>{const {data,error}=await sb.rpc(f);if(error){out(say(error),'bad');return;}if(!data.length)out(none);data.forEach(u=>out('@'+u.username,'nm'));};
   const act=async(f,v,done)=>{if(!who){out('add a name, like /'+cmd+' @name','bad');return;}if(raw[0]!=='@'){out('needs the @, like /'+cmd+' @'+who.slice(0,15),'bad');return;}const {data,error}=await sb.rpc(f,v);if(error){out(say(error),'bad');return;}out(typeof done==='function'?done(data):done,'good');await load();tell();};
   if(cmd==='commands'||cmd==='command'||cmd==='help'){HELP.forEach(h=>{if(!h[2]||me.is_owner)out(h[0].padEnd(16)+h[1]);});}
@@ -166,13 +172,13 @@ async function command(c){
   else out('no command called /'+cmd.slice(0,20)+', type /commands','bad');
 }
 /* every command as a button under the terminal: ones that need a name go into the typing box, the rest run straight away */
-function chips(){const w=$('.gcc',box);w.hidden=!term;if(!term)return;w.textContent='';HELP.forEach(h=>{if(h[2]&&!me.is_owner)return;const [c,n]=h[0].split(' '),b=el('button',''),k=el('b','',c);b.type='button';if(n)k.append(el('i','',' '+n));b.append(k,el('span','',h[1]));b.onclick=()=>{if(n){gi.value=c+' @';gi.focus();}else command(c);};w.append(b);});}
+function chips(){const w=$('.gcc',box);w.hidden=!term;if(!term)return;w.textContent='';HELP.forEach(h=>{if(h[2]&&!me.is_owner)return;const [c,n]=h[0].split(' '),b=el('button',''),k=el('b','',c);b.type='button';if(n)k.append(el('i','',' '+n));b.append(k,el('span','',h[1]));b.onclick=()=>{if(n){put(c+' @');gi.focus({preventScroll:true});}else command(c);};w.append(b);});}
 $('.tbtn',box).onclick=()=>{setTerm(!term);if(matchMedia('(hover:hover)').matches)gi.focus();};
-gi.addEventListener('keydown',e=>{if(!term||e.key!=='ArrowUp'&&e.key!=='ArrowDown'||!hist.length)return;e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(e.key==='ArrowUp'?-1:1)));gi.value=hist[hi]||'';});
+gi.addEventListener('keydown',e=>{if(!term||e.key!=='ArrowUp'&&e.key!=='ArrowDown'||!hist.length)return;e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(e.key==='ArrowUp'?-1:1)));put(hist[hi]||'');});
 let cool=0;
 gf.addEventListener('submit',async e=>{
   e.preventDefault();const t=gi.value.trim();if(!t||!me)return;const s=$('button',gf);
-  if(t[0]==='/'||term){gi.value='';if(me.is_admin){hist.push(t);hi=hist.length;}command(t);return;}
+  if(t[0]==='/'||term){put('');if(me.is_admin){hist.push(t);hi=hist.length;}command(t);return;}
   if(cool)return;
   cool=1;gf.classList.add('wait');gi.value='';const to=rep;setRep(null);const {error}=await sb.rpc('send_message',to?{p_body:t,p_reply:to.id}:{p_body:t});
   if(error){flash(say(error));if(!gi.value)gi.value=t;if(to&&!rep&&!/gone|banned/.test(error.message))setRep(to);if(/banned/.test(error.message)){me.banned=true;drawMe();}}else{if(HB.bats)HB.bats(s);if(!live)load();}
