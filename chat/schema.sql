@@ -154,6 +154,7 @@ begin
   if t.banned and p_on then raise exception 'is banned'; end if;
   update public.profiles set is_admin = p_on where id = t.id;
   update public.messages set is_admin = p_on where user_id = t.id;
+  perform public.fix_by_admin(t.id);
 end $$;
 revoke execute on function public.list_admins(), public.set_admin(text,boolean), public.require_owner() from public, anon;
 grant execute on function public.list_admins(), public.set_admin(text,boolean) to authenticated;
@@ -181,6 +182,13 @@ create policy "members only" on public.member_links for select to authenticated 
 -- likes: one per person per message, everybody sees the number, only you see which ones are yours
 alter table public.messages add column if not exists likes int not null default 0;
 create table if not exists public.likes(message_id bigint not null references public.messages(id) on delete cascade, user_id uuid not null references public.profiles(id) on delete cascade, at timestamptz not null default now(), primary key(message_id, user_id));
+-- liked by admin: true while at least one admin likes the message
+alter table public.messages add column if not exists by_admin boolean not null default false;
+create or replace function public.fix_by_admin(p_user uuid) returns void language sql security definer set search_path = '' as $$
+  update public.messages m set by_admin = x.y from (select k.id, exists(select 1 from public.likes l join public.profiles p on p.id = l.user_id where l.message_id = k.id and p.is_admin and not p.banned) y
+    from public.messages k where p_user is null or exists(select 1 from public.likes z where z.message_id = k.id and z.user_id = p_user)) x where x.id = m.id and m.by_admin <> x.y $$;
+revoke execute on function public.fix_by_admin(uuid) from public, anon, authenticated;
+select public.fix_by_admin(null);
 create index if not exists likes_user on public.likes(user_id, at desc);
 alter table public.likes enable row level security;
 revoke all on public.likes from anon, authenticated;
@@ -189,7 +197,7 @@ grant all on public.likes to service_role;
 drop policy if exists "own likes" on public.likes;
 create policy "own likes" on public.likes for select to authenticated using (user_id = (select auth.uid()));
 create or replace function public.set_like(p_id bigint, p_on boolean) returns int language plpgsql security definer set search_path = '' as $$
-declare me public.profiles; n int;
+declare me public.profiles; n int; a boolean;
 begin
   select * into me from public.profiles where id = auth.uid() for update;
   if me.id is null then raise exception 'login'; end if;
@@ -201,7 +209,8 @@ begin
     insert into public.likes(message_id, user_id) values (p_id, me.id) on conflict do nothing;
   else delete from public.likes where message_id = p_id and user_id = me.id; end if;
   select count(*) into n from public.likes where message_id = p_id;
-  update public.messages set likes = n where id = p_id and likes <> n;
+  a := exists(select 1 from public.likes l join public.profiles p on p.id = l.user_id where l.message_id = p_id and p.is_admin and not p.banned);
+  update public.messages set likes = n, by_admin = a where id = p_id and (likes <> n or by_admin <> a);
   return n;
 end $$;
 revoke execute on function public.set_like(bigint,boolean) from public, anon;
