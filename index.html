@@ -583,7 +583,7 @@ button.pill.ab:hover,button.pill.ab:focus-visible{outline:none;border-color:#ff5
 .gm.isb{background:rgba(255,50,80,.1);box-shadow:inset 0 0 0 1px rgba(255,70,95,.5)}
 .gmb{display:flex;align-items:flex-end;gap:8px}.gmb p{flex:1;min-width:0}
 /* when the chat started, liked by admin, and replies */
-.lba{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:4px 9px 4px 7px;border-radius:99px;background:rgba(255,82,210,.17);box-shadow:inset 0 0 0 1px rgba(255,82,210,.55),0 0 12px rgba(255,82,210,.25);color:#ffc2f2;font:600 10.5px/1 var(--mono)}.lba svg{width:11px;height:11px;fill:#ff5acd;stroke:#ff5acd;stroke-width:2;filter:drop-shadow(0 0 5px rgba(255,82,210,.9))}
+.lba{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;max-width:100%;margin-top:5px;padding:4px 5px 4px 8px;border-radius:11px;background:rgba(255,82,210,.17);box-shadow:inset 0 0 0 1px rgba(255,82,210,.55),0 0 12px rgba(255,82,210,.25);color:#ffc2f2;font:600 10.5px/1 var(--mono)}.lba span{margin-right:2px}.lba b{padding:4px 7px;border-radius:7px;background:#ff52d2;color:#1a0418;font:700 10.5px/1 var(--mono);overflow-wrap:anywhere}.lba svg{flex:none;width:11px;height:11px;fill:#ff5acd;stroke:#ff5acd;stroke-width:2;filter:drop-shadow(0 0 5px rgba(255,82,210,.9))}
 .glog{display:flex;align-items:center;gap:6px;margin:0;padding:8px 16px;border-bottom:1px solid rgba(255,82,210,.2);background:rgba(255,82,210,.07);font:500 10.5px/1.3 var(--mono);color:#ffc2f2}.glog time{margin-left:auto;color:#b9b0cf;text-align:right}#gc.term .glog{display:none}
 .gqt{display:flex;gap:6px;width:100%;margin:5px 0 3px;padding:5px 8px;border:0;border-left:2px solid #c77dff;border-radius:3px 8px 8px 3px;background:rgba(0,0,0,.32);color:#b9b0cf;font:400 12px/1.35 var(--sans);text-align:left;cursor:pointer}.gqt b{flex:none;color:#dcb8ff;font:600 11px/1.45 var(--mono)}.gqt b:empty{display:none}.gqt span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.gqt:hover{background:rgba(199,125,255,.16)}
 .gm.tome{box-shadow:inset 0 0 0 1px rgba(255,194,242,.75),0 0 16px rgba(255,82,210,.35)}
@@ -1561,7 +1561,7 @@ function memberRows(d){
 window.HB={members:memberRows,ghost:()=>ghostNo,own:(n=1)=>{if(ghostNo===n)return;ghostNo=n;ghostNew=false;try{localStorage.setItem('hb_ghost',n);}catch(e){}ghostSay();},rain,type:typeLine,bats:e=>window.batBurst&&batBurst(e),snow:window.hbSnow,lights:window.hbLights};
 /* public key: safe in the page, the database rules decide what it can do */
 window.HB_CHAT=window.HB_CHAT||{url:'https://klpjvrfcmlexieifpiwr.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtscGp2cmZjbWxleGllaWZwaXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTgxNzgsImV4cCI6MjExMzczNDE3OH0.4Oee0tA9gCGzGbSIjS6VKMz70JMEkzpsqIlf7SGqaOo'};
-if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=12';document.body.appendChild(c);}
+if(window.HB_CHAT){const c=document.createElement('script');c.src='chat.js?v=13';document.body.appendChild(c);}
 }
 </script>
 </body>
