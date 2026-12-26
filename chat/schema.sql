@@ -97,7 +97,14 @@ begin if not exists(select 1 from public.profiles where id = auth.uid() and is_a
 create or replace function public.require_owner() returns void language plpgsql security definer set search_path = '' as $$
 begin if not public.am_owner() then raise exception 'owner only'; end if; end $$;
 create or replace function public.delete_message(p_id bigint) returns void language plpgsql security definer set search_path = '' as $$
-begin perform public.require_admin(); if not public.am_owner() and exists(select 1 from public.messages m join public.profiles p on p.id = m.user_id where m.id = p_id and p.is_owner) then raise exception 'owner only'; end if; delete from public.messages where id = p_id; end $$;
+begin perform public.require_admin(); if not public.am_owner() and exists(select 1 from public.messages m join public.profiles p on p.id = m.user_id where m.id = p_id and p.is_admin and p.id <> auth.uid()) then raise exception 'owner only'; end if; delete from public.messages where id = p_id; end $$;
+-- nobody can edit a message once it is sent, the owner included
+create or replace function public.no_edits() returns trigger language plpgsql set search_path = '' as $$
+begin if new.body is distinct from old.body or new.created_at is distinct from old.created_at or new.user_id is distinct from old.user_id then raise exception 'messages cannot be edited'; end if; return new; end $$;
+drop trigger if exists no_edits on public.messages;
+create trigger no_edits before update on public.messages for each row execute function public.no_edits();
+-- bans made by the owner can only be lifted by the owner. Bans from before this existed were all the owner's
+alter table public.profiles add column if not exists owner_ban boolean not null default true;
 -- moves an account's login to another name
 create or replace function public.move_login(p_id uuid, p_mail text) returns void language plpgsql security definer set search_path = '' as $$
 begin
@@ -121,7 +128,7 @@ begin
     end if;
     if t.is_admin then raise exception 'is admin'; end if;
     if t.was is null then
-      update public.profiles set banned = true, was = t.username, username = 'x_' || substr(md5(t.id::text), 1, 13) where id = t.id;
+      update public.profiles set banned = true, owner_ban = public.am_owner(), was = t.username, username = 'x_' || substr(md5(t.id::text), 1, 13) where id = t.id;
       perform public.move_login(t.id, 'banned-' || t.id || '@users.imsad.lol');
     end if;
     update public.messages set banned = true where user_id = t.id;
@@ -129,11 +136,12 @@ begin
   end if;
   select * into t from public.profiles where banned and coalesce(was, username) = lower(p_username) order by created_at desc limit 1 for update;
   if t.id is null then raise exception 'nobody'; end if;
+  if t.owner_ban and not public.am_owner() then raise exception 'owner ban'; end if;
   nm := coalesce(t.was, t.username);
   while exists(select 1 from public.profiles where username = nm and id <> t.id) loop
     k := k + 1; nm := left(t.was, 15 - char_length(k::text)) || k;
   end loop;
-  update public.profiles set banned = false, was = null, username = nm where id = t.id;
+  update public.profiles set banned = false, owner_ban = true, was = null, username = nm where id = t.id;
   perform public.move_login(t.id, 'u' || encode(convert_to(nm, 'UTF8'), 'hex') || '@users.imsad.lol');
   update public.messages set banned = false, username = nm where user_id = t.id;
   return nm;
