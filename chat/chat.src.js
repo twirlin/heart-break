@@ -55,9 +55,12 @@ F.addEventListener('submit',async e=>{
 /* ---------- the chat box ---------- */
 const btn=el('button','');btn.id='gcb';btn.type='button';btn.innerHTML=BUB+'<span>felony chat</span><b hidden></b>';
 const box=el('section','');box.id='gc';box.setAttribute('aria-label','Felony chat');box.hidden=true;
-box.innerHTML='<div class="gcin"><canvas class="poprain" aria-hidden="true"></canvas><header><div><b class="gct" data-t="felony chat">felony chat</b><span class="gcs"><i></i><span>connecting</span></span></div><button class="tbtn" type="button" hidden aria-label="Open the admin terminal">&gt;_</button><button class="bans" type="button" hidden>banned</button><button class="popx" type="button" aria-label="Close chat">✕</button></header><div class="gcl" role="log" aria-live="polite" tabindex="0"></div><div class="gct2" hidden role="log" aria-label="Admin terminal" tabindex="0"><div class="gctl"></div></div><div class="gcc" hidden role="group" aria-label="Commands"></div><button class="down" type="button" hidden>new messages ↓</button><p class="gce" role="alert"></p><form class="gcf"><i>&gt;</i><input maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="say something" aria-label="Message"><button type="submit" aria-label="Send">send</button></form><button class="gck" type="button">'+LOCK+'<span>login or register to type</span></button></div>';
+box.innerHTML='<div class="gcin"><canvas class="poprain" aria-hidden="true"></canvas><header><div><b class="gct" data-t="felony chat">felony chat</b><span class="gcs"><i></i><span>connecting</span></span></div><button class="tbtn" type="button" hidden aria-label="Open the admin terminal">&gt;_</button><button class="bans" type="button" hidden>banned</button><button class="popx" type="button" aria-label="Close chat">✕</button></header><p class="glog"><i></i><span>logged by admin</span><time></time></p><div class="gcl" role="log" aria-live="polite" tabindex="0"></div><div class="gct2" hidden role="log" aria-label="Admin terminal" tabindex="0"><div class="gctl"></div></div><div class="gcc" hidden role="group" aria-label="Commands"></div><button class="down" type="button" hidden>new messages ↓</button><p class="gce" role="alert"></p><div class="grpl" hidden><span></span><button type="button" aria-label="Cancel reply">✕</button></div><form class="gcf"><i>&gt;</i><input maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="say something" aria-label="Message"><button type="submit" aria-label="Send">send</button></form><button class="gck" type="button">'+LOCK+'<span>login or register to type</span></button></div>';
 document.body.append(btn,box);
 if(HB.snow)HB.snow(box,20);if(HB.lights)HB.lights(box,20,6);
+const when=(d,y)=>d.toLocaleString([],{day:'numeric',month:'short',...(y||d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{}),hour:'2-digit',minute:'2-digit'});
+/* the moment the chat first went live */
+{const d=new Date('2026-12-25T03:29:35Z'),t=$('.glog time',box);t.dateTime=d.toISOString();t.textContent='started '+when(d,1);}
 const list=$('.gcl',box),gf=$('.gcf',box),gi=$('input',gf),gerr=$('.gce',box),seen=new Map();let open=false,unread=0,crun=0,entered=document.body.classList.contains('in'),errT=0;
 const flash=t=>{gerr.textContent=t;clearTimeout(errT);errT=setTimeout(()=>gerr.textContent='',3500);};
 /* scrolling over the chat stays in the chat: the page behind never moves */
@@ -74,18 +77,30 @@ const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 1
 function add(m,live){
   if(seen.has(m.id))return;const stick=atEnd(),r=el('div','gm'+(m.is_admin?' adm':'')+(me&&m.user_id===me.id?' mine':'')),h=el('div','gmh'),n=el('b','','@'+m.username),b=el('p');
   if(!m.is_admin)n.style.setProperty('--h',hue(m.username));h.append(n);if(m.is_admin)h.append(el('em','','admin'));if(m.ghost)h.append(el('span','','ghost #'+m.ghost));
-  const d=new Date(m.created_at);h.append(el('time','',d.toLocaleString([],Date.now()-d>72e6?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'})));
-  const w=el('div','gmb'),k=el('button','glk');k.type='button';k.innerHTML=HEART;k.onclick=()=>like(r);w.append(b,k);
+  const d=new Date(m.created_at);const tm=el('time','',when(d));tm.dateTime=m.created_at;tm.title=d.toLocaleString();h.append(tm);
+  const w=el('div','gmb'),k=el('button','glk');k.type='button';k.innerHTML=HEART;k.onclick=()=>like(r);const a=el('button','grb');a.type='button';a.innerHTML=ARROW;a.title='reply';a.setAttribute('aria-label','Reply to @'+m.username);a.onclick=()=>me?setRep(r._m):openAuth(ls('hb_made')?'login':'register');w.append(b,a,k);
   r.append(h,w);r.dataset.u=m.username;seen.set(m.id,r);
   let nx=null;for(const x of list.children)if(+x.dataset.id>m.id){nx=x;break;}r.dataset.id=m.id;list.insertBefore(r,nx);
-  if(live){r.classList.add('new');decrypt(b,m.body);}else b.textContent=m.body;tools(r,m);mark(r);hearts(r);
+  if(live){r.classList.add('new');decrypt(b,m.body);}else b.textContent=m.body;tools(r,m);mark(r);hearts(r);quote(r);if(live&&m.reply_to&&!seen.has(m.reply_to)&&!par.has(m.reply_to))parents().then(()=>quote(r));
   while(list.children.length>200){const f=list.firstElementChild;seen.delete(+f.dataset.id);f.remove();}
   if(stick||me&&m.user_id===me.id)toEnd();else if(live)$('.down',box).hidden=false;
   if(live&&!open){unread++;const u=$('b',btn);u.textContent=unread>99?'99+':unread;u.hidden=false;btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');}
   empty();
 }
 /* likes: press once to like, again to take it back */
-function hearts(r){const k=$('.glk',r),n=r._m.likes||0,on=mine.has(r._m.id);k.classList.toggle('on',on);$('i',k).textContent=n||'';k.setAttribute('aria-pressed',on);k.setAttribute('aria-label',(on?'Unlike':'Like')+' this message, '+n+' like'+(n===1?'':'s'));k.hidden=!!r._m.banned;}
+function hearts(r){const k=$('.glk',r),n=r._m.likes||0,on=mine.has(r._m.id);k.classList.toggle('on',on);$('i',k).textContent=n||'';k.setAttribute('aria-pressed',on);k.setAttribute('aria-label',(on?'Unlike':'Like')+' this message, '+n+' like'+(n===1?'':'s'));k.hidden=!!r._m.banned;$('.grb',r).hidden=!!r._m.banned;}
+/* replies: the little box on top of a message shows what it answers, press it to jump there */
+const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8V4L3 11l7 7v-4.2c5 0 8.4 1.6 11 5.2-1-5.6-4.2-10.2-11-11z"/></svg>';
+let par=new Map(),rep=null,hasRep=true;
+function quote(r){
+  const id=r._m.reply_to;let q=$('.gqt',r);if(!id){if(q)q.remove();r.classList.remove('tome');return;}
+  if(!q){q=el('button','gqt');q.type='button';q.append(el('b'),el('span'));q.onclick=()=>jump(r._m.reply_to);r.insertBefore(q,$('.gmb',r));}
+  const s=seen.get(id),p=s?s._m:par.get(id);$('b',q).textContent=p?'@'+p.username:'';$('span',q).textContent=p?p.body:'message not there any more';r.classList.toggle('tome',!!(p&&me&&p.user_id===me.id&&r._m.user_id!==me.id));
+}
+async function parents(){const ids=[...new Set([...seen.values()].map(r=>r._m.reply_to).filter(i=>i&&!seen.has(i)&&!par.has(i)))];if(!ids.length)return;const {data}=await sb.from('messages').select('id,user_id,username,body').in('id',ids);(data||[]).forEach(p=>par.set(p.id,p));}
+function jump(id){const x=seen.get(id);if(!x){flash('that message is too far back');return;}list.scrollTo({top:list.scrollTop+x.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/2+x.offsetHeight/2,behavior:reduce?'auto':'smooth'});x.classList.remove('gjump');void x.offsetWidth;x.classList.add('gjump');}
+function setRep(m){rep=m;const b=$('.grpl',box),s=$('span',b),stick=atEnd();b.hidden=!m;s.textContent='';if(m){s.append('replying to ',el('b','','@'+m.username),' '+m.body);gi.focus();}if(stick)toEnd();}
+$('.grpl button',box).onclick=()=>{setRep(null);gi.focus();};gi.addEventListener('keydown',e=>{if(e.key==='Escape'&&rep){e.stopPropagation();setRep(null);}});
 async function like(r){
   if(!me){openAuth(ls('hb_made')?'login':'register');return;}if(r._busy)return;r._busy=1;const m=r._m,on=!mine.has(m.id),was=m.likes||0,k=$('.glk',r);
   on?mine.add(m.id):mine.delete(m.id);m.likes=Math.max(0,was+(on?1:-1));hearts(r);if(on){k.classList.remove('beat');void k.offsetWidth;k.classList.add('beat');}
@@ -93,7 +108,7 @@ async function like(r){
 }
 /* red (banned) bubble, only the admin ever gets sent these */
 function mark(r){const h=$('.gmh',r),o=$('.bnd',h),on=!!r._m.banned;r.classList.toggle('isb',on);if(on&&!o)h.insertBefore(el('i','bnd','(banned)'),h.children[1]||null);else if(!on&&o)o.remove();}
-function drop(id){const r=seen.get(+id);if(!r)return;seen.delete(+id);r.classList.add('gone');setTimeout(()=>{r.remove();empty();},reduce?0:320);}
+function drop(id){id=+id;par.delete(id);if(rep&&rep.id===id)setRep(null);const r=seen.get(id);if(!r)return;seen.delete(id);for(const x of seen.values())if(x._m.reply_to===id)quote(x);r.classList.add('gone');setTimeout(()=>{r.remove();empty();},reduce?0:320);}
 function empty(){let e=$('.none',list);if(seen.size){if(e)e.remove();}else if(!e){list.append(el('div','none','> nobody has said anything yet'));}}
 /* only the admin login gets these, and the database checks it again */
 function sure(b,t,fn){let a=0;b.onclick=async()=>{if(!a){a=1;b.textContent='sure?';setTimeout(()=>{if(a===1){a=0;b.textContent=t;}},2500);return;}a=2;b.disabled=true;const {error}=await fn();if(error){flash(say(error));b.disabled=false;}a=0;b.textContent=t;};}
@@ -104,7 +119,7 @@ $('.bans',box).onclick=async()=>{
   const l=el('div','banl');l.append(el('b','',data.length?'banned':'nobody is banned'));data.forEach(x=>{const r=el('div','','@'+x.username),b=el('button','','unban');b.type='button';b.onclick=async()=>{const {error}=await sb.rpc('set_ban',{p_username:x.username,p_ban:false});if(error)flash(say(error));else{r.remove();await load();tell();}};r.append(b);l.append(r);});$('.gcin',box).append(l);
 };
 function drawMe(){
-  drawAcct();gf.hidden=!me;$('.gck',box).hidden=!!me;$('.bans',box).hidden=!(me&&me.is_admin);const l=$('.banl',box);if(l)l.remove();$('.tbtn',box).hidden=!(me&&me.is_admin);if(!(me&&me.is_admin)){wipe();hist=[];}setTerm(term);
+  if(!me)setRep(null);drawAcct();gf.hidden=!me;$('.gck',box).hidden=!!me;$('.bans',box).hidden=!(me&&me.is_admin);const l=$('.banl',box);if(l)l.remove();$('.tbtn',box).hidden=!(me&&me.is_admin);if(!(me&&me.is_admin)){wipe();hist=[];}setTerm(term);
   if(me){gi.disabled=me.banned;gi.placeholder=me.banned?SAY.banned:'say something';}
   for(const r of list.children){if(r._m)tools(r,r._m);}load();
 }
@@ -117,7 +132,7 @@ function toggle(o,quiet){
 /* the admin terminal: anything starting with / opens it, and nothing typed in it is ever posted */
 const T=$('.gct2',box),TL=$('.gctl',box);let term=false,hist=[],hi=0,tq=Promise.resolve();
 function setTerm(o){
-  term=!!(o&&me&&me.is_admin);box.classList.toggle('term',term);T.hidden=!term;list.hidden=term;chips();const b=$('.tbtn',box);b.classList.toggle('on',term);b.setAttribute('aria-pressed',term);b.setAttribute('aria-label',term?'Back to chat':'Open the admin terminal');
+  term=!!(o&&me&&me.is_admin);box.classList.toggle('term',term);T.hidden=!term;list.hidden=term;if(term&&rep)setRep(null);chips();const b=$('.tbtn',box);b.classList.toggle('on',term);b.setAttribute('aria-pressed',term);b.setAttribute('aria-label',term?'Back to chat':'Open the admin terminal');
   $('.gcf i',box).textContent=term?'$':'>';$('.down',box).hidden=true;if(me)gi.placeholder=me.banned?SAY.banned:term?'type a command':'say something';
   if(term){if(!TL.childElementCount){out('imsad.lol admin terminal','hi');out('logged in as @'+me.username+(me.is_owner?', the owner':', admin'));out('only you see this. type /commands or press one below');}T.scrollTop=T.scrollHeight;}else toEnd();
 }
@@ -152,17 +167,19 @@ gf.addEventListener('submit',async e=>{
   e.preventDefault();const t=gi.value.trim();if(!t||!me)return;const s=$('button',gf);
   if(t[0]==='/'||term){gi.value='';if(me.is_admin){hist.push(t);hi=hist.length;}command(t);return;}
   if(cool)return;
-  cool=1;gf.classList.add('wait');gi.value='';const {error}=await sb.rpc('send_message',{p_body:t});
-  if(error){flash(say(error));if(!gi.value)gi.value=t;if(/banned/.test(error.message)){me.banned=true;drawMe();}}else{if(HB.bats)HB.bats(s);if(!live)load();}
+  cool=1;gf.classList.add('wait');gi.value='';const to=rep;setRep(null);const {error}=await sb.rpc('send_message',to?{p_body:t,p_reply:to.id}:{p_body:t});
+  if(error){flash(say(error));if(!gi.value)gi.value=t;if(to&&!rep&&!/gone|banned/.test(error.message))setRep(to);if(/banned/.test(error.message)){me.banned=true;drawMe();}}else{if(HB.bats)HB.bats(s);if(!live)load();}
   setTimeout(()=>{cool=0;gf.classList.remove('wait');},error?600:3000);
 });
 /* history, then live: new messages, deletes and how many people are here */
 let live=false,ch=null,loadT=0;
 async function load(){
-  const {data,error}=await sb.from('messages').select('id,user_id,username,ghost,is_admin,banned,body,created_at,likes').order('id',{ascending:false}).limit(60);
+  const {data,error}=await sb.from('messages').select('id,user_id,username,ghost,is_admin,banned,body,created_at,likes'+(hasRep?',reply_to':'')).order('id',{ascending:false}).limit(60);
+  if(error&&hasRep&&/reply_to/.test(error.message||'')){hasRep=false;box.classList.add('norep');return load();}
   if(error){status('offline');clearTimeout(loadT);loadT=setTimeout(load,8000);return;}
   const ids=new Set(data.map(m=>m.id)),lo=data.length?data[data.length-1].id:0;for(const id of [...seen.keys()])if(id>=lo&&!ids.has(id))drop(id);
-  data.reverse().forEach(m=>{const r=seen.get(m.id);if(!r)add(m,false);else if(!!r._m.banned!==!!m.banned||r._m.is_admin!==m.is_admin||r._m.ghost!==m.ghost||r._m.username!==m.username){r.remove();seen.delete(m.id);add(m,false);}else r._m.likes=m.likes;});empty();
+  data.reverse().forEach(m=>{const r=seen.get(m.id);if(!r)add(m,false);else if(!!r._m.banned!==!!m.banned||r._m.is_admin!==m.is_admin||r._m.ghost!==m.ghost||r._m.username!==m.username){r.remove();seen.delete(m.id);add(m,false);}else{r._m.likes=m.likes;r._m.reply_to=m.reply_to;}});empty();
+  par=new Map();await parents();for(const r of seen.values())quote(r);
   if(me&&data.length){const l=await sb.from('likes').select('message_id').gte('message_id',data[0].id);if(!l.error)mine=new Set(l.data.map(x=>x.message_id));}else mine=new Set();
   for(const r of seen.values())if(!r._busy)hearts(r);
 }
@@ -174,7 +191,7 @@ function join(){
   ch=sb.channel('ghost-chat',{config:{presence:{key:k}}});
   ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new,true))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>drop(p.old.id))
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},p=>{const r=seen.get(p.new.id);if(r&&!r._busy&&p.new.likes!=null){r._m.likes=p.new.likes;hearts(r);}})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},p=>{const r=seen.get(p.new.id);if(!r)return;if(!r._busy&&p.new.likes!=null){r._m.likes=p.new.likes;hearts(r);}if('reply_to' in p.new&&r._m.reply_to!==p.new.reply_to){r._m.reply_to=p.new.reply_to;quote(r);}})
     .on('broadcast',{event:'sync'},resync)
     .on('presence',{event:'sync'},()=>{const n=Math.max(1,Object.keys(ch.presenceState()).length);status(n+' on the site now');})
     .subscribe(s=>{live=s==='SUBSCRIBED';if(live){status('live');ch.track({at:Date.now()});load();}else if(s!=='CLOSED')status('reconnecting');});

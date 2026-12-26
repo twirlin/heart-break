@@ -29,6 +29,10 @@ create table if not exists public.messages(
   created_at timestamptz not null default now());
 -- messages from banned people stay, but only the admin can see them
 alter table public.messages add column if not exists banned boolean not null default false;
+-- replies: which message this one answers. It only keeps the number, so a deleted or banned message never shows up inside a reply
+alter table public.messages add column if not exists reply_to bigint references public.messages(id) on delete set null;
+create index if not exists messages_reply on public.messages(reply_to) where reply_to is not null;
+drop function if exists public.send_message(text);
 create index if not exists messages_user on public.messages(user_id, created_at desc);
 -- "was" is the name somebody had before a ban freed it. The first time this runs it also puts everybody's ghost number in joining order
 do $$ begin
@@ -64,7 +68,7 @@ create policy "read chat" on public.messages for select to anon, authenticated u
 drop policy if exists "read own profile" on public.profiles;
 create policy "read own profile" on public.profiles for select to authenticated using (id = (select auth.uid()));
 
-create or replace function public.send_message(p_body text) returns bigint language plpgsql security definer set search_path = '' as $$
+create or replace function public.send_message(p_body text, p_reply bigint default null) returns bigint language plpgsql security definer set search_path = '' as $$
 declare me public.profiles; t text; new_id bigint;
 begin
   select * into me from public.profiles where id = auth.uid() for update;
@@ -78,7 +82,8 @@ begin
     if exists(select 1 from public.messages where user_id = me.id and created_at > now() - interval '3 seconds') then raise exception 'slow'; end if;
     if (select count(*) from public.messages where user_id = me.id and created_at > now() - interval '1 minute') >= 12 then raise exception 'slow'; end if;
   end if;
-  insert into public.messages(user_id, username, ghost, is_admin, body) values (me.id, me.username, me.ghost, me.is_admin, t) returning id into new_id;
+  if p_reply is not null and not exists(select 1 from public.messages where id = p_reply and not banned) then raise exception 'gone'; end if;
+  insert into public.messages(user_id, username, ghost, is_admin, body, reply_to) values (me.id, me.username, me.ghost, me.is_admin, t, p_reply) returning id into new_id;
   if new_id % 50 = 0 then delete from public.messages where id <= new_id - 1000; end if;
   return new_id;
 end $$;
@@ -154,8 +159,8 @@ revoke execute on function public.list_admins(), public.set_admin(text,boolean),
 grant execute on function public.list_admins(), public.set_admin(text,boolean) to authenticated;
 revoke execute on function public.list_users() from public, anon;
 grant execute on function public.list_users() to authenticated;
-revoke execute on function public.send_message(text), public.require_admin(), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() from public, anon;
-grant execute on function public.send_message(text), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() to authenticated;
+revoke execute on function public.send_message(text,bigint), public.require_admin(), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() from public, anon;
+grant execute on function public.send_message(text,bigint), public.delete_message(bigint), public.set_ban(text,boolean), public.list_banned() to authenticated;
 do $$ begin
   if exists(select 1 from pg_publication where pubname='supabase_realtime') and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='messages')
   then alter publication supabase_realtime add table public.messages; end if; end $$;
@@ -201,3 +206,4 @@ begin
 end $$;
 revoke execute on function public.set_like(bigint,boolean) from public, anon;
 grant execute on function public.set_like(bigint,boolean) to authenticated;
+notify pgrst, 'reload schema';
