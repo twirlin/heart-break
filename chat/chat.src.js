@@ -141,19 +141,19 @@ const T=$('.gct2',box),TL=$('.gctl',box);let term=false,hist=[],hi=0,tq=Promise.
 function setTerm(o){
   term=!!(o&&me&&me.is_admin);box.classList.toggle('term',term);T.hidden=!term;list.hidden=term;if(term&&rep)setRep(null);chips();const b=$('.tbtn',box);b.classList.toggle('on',term);b.setAttribute('aria-pressed',term);b.setAttribute('aria-label',term?'Back to chat':'Open the admin terminal');
   $('.gcf i',box).textContent=term?'$':'>';$('.down',box).hidden=true;if(me)gi.placeholder=me.banned?SAY.banned:term?'type a command':'say something';
-  if(term){if(!TL.childElementCount){out('imsad.lol admin terminal','hi');out('logged in as @'+me.username+(me.is_owner?', the owner':', admin'));out('only you see this. type /commands or press one below');}T.scrollTop=T.scrollHeight;}else toEnd();
+  if(term){if(!TL.childElementCount){out('imsad.lol admin terminal','hi');out('logged in as @'+me.username+(me.is_owner?', the owner':', admin'));out('only you can see this');}T.scrollTop=T.scrollHeight;}else toEnd();
 }
 let gen=0;
 function out(t,c){const g=gen;tq=tq.then(()=>new Promise(r=>{if(g!==gen){r();return;}const p=el('p',c||'');TL.append(p);while(TL.childElementCount>300)TL.firstElementChild.remove();if(reduce){p.textContent=t;T.scrollTop=T.scrollHeight;r();return;}let k=0;const s=Math.max(1,Math.ceil(t.length/5)),iv=setInterval(()=>{if(g!==gen){clearInterval(iv);p.remove();r();return;}k+=s;p.textContent=t.slice(0,k);T.scrollTop=T.scrollHeight;if(k>=t.length){clearInterval(iv);r();}},14);}));}
 const wipe=()=>{gen++;tq=Promise.resolve();TL.textContent='';};
-const HELP=[['/commands','show all of these'],['/users','everyone who registered',1],['/admin name','make someone an admin',1],['/unadmin name','take admin off someone',1],['/admins','who the admins are'],['/ban name','ban someone'],['/unban name','let them back in'],['/banned','who is banned'],['/clear','clear this terminal'],['/chat','back to the chat']];
+const HELP=[['/users','everyone registered',1],['/admin @name','make them an admin',1],['/unadmin @name','take admin off them',1],['/admins','who the admins are'],['/ban @name','ban them from the chat'],['/unban @name','let them back in'],['/banned','who is banned'],['/clear','wipe the screen'],['/chat','back to felony chat'],['/commands','print this list']];
 async function command(c){
   if(!me.is_admin){flash('only admins can use commands');return;}
-  if(!term)setTerm(true);const [cmd,...a]=c.replace(/^\/+/,'').trim().toLowerCase().split(/\s+/),who=(a[0]||'').replace(/^@/,'');
-  if(!cmd)return;out('$ /'+cmd+(who?' '+who:''),'cmd');
+  if(!term)setTerm(true);const [cmd,...a]=c.replace(/^\/+/,'').trim().toLowerCase().split(/\s+/),raw=a[0]||'',who=raw.replace(/^@/,'');
+  if(!cmd)return;out('$ /'+cmd+(raw?' '+raw:''),'cmd');
   const names=async(f,none)=>{const {data,error}=await sb.rpc(f);if(error){out(say(error),'bad');return;}if(!data.length)out(none);data.forEach(u=>out('@'+u.username,'nm'));};
-  const act=async(f,v,done)=>{if(!who){out('add a name, like /'+cmd+' dog','bad');return;}const {data,error}=await sb.rpc(f,v);if(error){out(say(error),'bad');return;}out(typeof done==='function'?done(data):done,'good');await load();tell();};
-  if(cmd==='commands'||cmd==='command'||cmd==='help'){HELP.forEach(h=>{if(!h[2]||me.is_owner)out(h[0].padEnd(15)+h[1]);});}
+  const act=async(f,v,done)=>{if(!who){out('add a name, like /'+cmd+' @name','bad');return;}if(raw[0]!=='@'){out('needs the @, like /'+cmd+' @'+who.slice(0,15),'bad');return;}const {data,error}=await sb.rpc(f,v);if(error){out(say(error),'bad');return;}out(typeof done==='function'?done(data):done,'good');await load();tell();};
+  if(cmd==='commands'||cmd==='command'||cmd==='help'){HELP.forEach(h=>{if(!h[2]||me.is_owner)out(h[0].padEnd(16)+h[1]);});}
   else if(cmd==='users')await names('list_users','nobody yet');
   else if(cmd==='admins')await names('list_admins','no admins');
   else if(cmd==='banned')await names('list_banned','nobody is banned');
@@ -166,7 +166,7 @@ async function command(c){
   else out('no command called /'+cmd.slice(0,20)+', type /commands','bad');
 }
 /* every command as a button under the terminal: ones that need a name go into the typing box, the rest run straight away */
-function chips(){const w=$('.gcc',box);w.hidden=!term;if(!term)return;w.textContent='';HELP.forEach(h=>{if(h[2]&&!me.is_owner)return;const [c,n]=h[0].split(' '),b=el('button','',c);b.type='button';b.title=h[1];b.onclick=()=>{if(n){gi.value=c+' ';gi.focus();}else command(c);};w.append(b);});}
+function chips(){const w=$('.gcc',box);w.hidden=!term;if(!term)return;w.textContent='';HELP.forEach(h=>{if(h[2]&&!me.is_owner)return;const [c,n]=h[0].split(' '),b=el('button',''),k=el('b','',c);b.type='button';if(n)k.append(el('i','',' '+n));b.append(k,el('span','',h[1]));b.onclick=()=>{if(n){gi.value=c+' @';gi.focus();}else command(c);};w.append(b);});}
 $('.tbtn',box).onclick=()=>{setTerm(!term);if(matchMedia('(hover:hover)').matches)gi.focus();};
 gi.addEventListener('keydown',e=>{if(!term||e.key!=='ArrowUp'&&e.key!=='ArrowDown'||!hist.length)return;e.preventDefault();hi=Math.max(0,Math.min(hist.length,hi+(e.key==='ArrowUp'?-1:1)));gi.value=hist[hi]||'';});
 let cool=0;
