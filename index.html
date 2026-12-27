@@ -289,7 +289,7 @@ button.row.ok .act{background:var(--purple);color:#fff;box-shadow:0 0 22px rgba(
 .row.pj .ic img{display:block;width:100%;height:100%;object-fit:cover}
 /* projects pop-up: moonlight edge circling the box, code rain inside, glitch title, typed status, rows sliding in */
 @property --pa{syntax:'<angle>';inherits:false;initial-value:0deg}
-.pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 45%,rgba(5,5,10,.5),rgba(2,2,4,.88));-webkit-backdrop-filter:blur(8px) saturate(.8);backdrop-filter:blur(8px) saturate(.8)}
+.pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow-y:auto;overscroll-behavior:contain;padding:24px;background:radial-gradient(ellipse at 50% 45%,rgba(5,5,10,.5),rgba(2,2,4,.88));-webkit-backdrop-filter:blur(8px) saturate(.8);backdrop-filter:blur(8px) saturate(.8)}
 .pop[hidden]{display:none}
 .pop.in{animation:popin .18s ease both}
 .pop.out{animation:popout .23s ease both}
@@ -554,6 +554,12 @@ button.pill.ab:hover,button.pill.ab:focus-visible{outline:none;border-color:#ff5
 .fld .eye{border:0;background:none;color:var(--muted);font:500 11.5px/1 var(--mono);padding:10px 0;cursor:pointer}
 .authp p{margin:0;font:400 11.5px/1.5 var(--mono);color:#b9b0cf}.authp p:empty{display:none}.authp .err{color:#ff7d92}
 .authp .go{min-height:48px;border:0;border-radius:13px;background:linear-gradient(120deg,#ff3fc8,#8b3dff);color:#fff;font:700 14px/1 var(--mono);cursor:pointer;box-shadow:0 0 26px rgba(255,82,210,.42)}.authp .go:disabled{opacity:.65}
+/* Android: some phones stop drawing what is inside a pop-up when blur, rain, moving borders and masks pile up in it, so the pop-ups stay simple there */
+.lite .pop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(5,3,11,.93)}.lite .pop.in,.lite .pop.out,.lite .pop.in .popbox,.lite .pop.out .popbox{animation:none}
+.lite .popbox{isolation:auto;overflow:visible;background:radial-gradient(120% 60% at 50% 0,rgba(190,60,255,.16),transparent 70%),#0d0915;border-color:rgba(255,82,210,.42);box-shadow:0 0 34px rgba(190,60,255,.22)}
+.lite .popbox::before,.lite .popbox::after,.lite .poprain,.lite .pophd b::before,.lite .pophd b::after{display:none}.lite .popsub::after{animation:none}
+.lite .popbox .row,.lite .pop.in .popbox .row{opacity:1;transform:none;animation:none}
+.lite #gc{animation:none}.lite .gcin{background:linear-gradient(165deg,#1e0a34,#080410)}
 /* felony chat */
 #gcb{position:fixed;left:16px;bottom:14px;z-index:6;display:none;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;border:1px solid rgba(255,82,210,.6);background:rgba(10,6,16,.88);color:#ffd6f6;font:600 12px/1 var(--mono);cursor:pointer;box-shadow:0 0 18px rgba(255,82,210,.35)}
 .gcon #gcb{display:inline-flex}.gcon #gcb.on{display:none}
@@ -632,7 +638,7 @@ button.pill.ab:hover,button.pill.ab:focus-visible{outline:none;border-color:#ff5
 <audio id="amb" src="ambient.mp3" loop preload="auto"></audio>
 <audio id="rainS" src="rain.mp3" loop preload="auto"></audio>
 
-<script>if(location.search==='?felon')history.replaceState(null,'','/'+location.hash)</script>
+<script>if(/android/i.test(navigator.userAgent))document.documentElement.classList.add('lite');if(location.search==='?felon')history.replaceState(null,'','/'+location.hash)</script>
 <script>
 {
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -662,6 +668,7 @@ addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)<2)return;lastW=inne
 /* hacker code rain */
 const CH='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン心碎夜鬼梦爱零一电网黑客代码雾烟影失败0123456789ABCDEF';
 function rain(cv,o){
+  if(cv.classList.contains('poprain')&&document.documentElement.classList.contains('lite'))return; // too heavy inside pop-ups on some Android phones
   const c=cv.getContext('2d');
   let w=0,h=0,cols=0,ys=[],sp=[],last=0;
   function fit(){const W0=cv.clientWidth,H0=cv.clientHeight;if(!W0||!H0)return;if(h&&Math.abs(W0-w)<2)return;w=W0;h=H0;cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);c.setTransform(DPR,0,0,DPR,0,0);cols=Math.ceil(w/o.fs);ys=[];sp=[];for(let i=0;i<cols;i++){ys.push(o.warm?Math.random()*(h/o.fs)-6:Math.random()*-(h/o.fs));sp.push(.55+Math.random()*.7);}}
